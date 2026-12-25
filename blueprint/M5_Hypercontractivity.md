@@ -8,3 +8,11 @@ Quoted in the paper; proved here. The inequality of Bonami `‖X‖_4 ≤ 3^{m/2
    With `f = |X|` and `||z| - |w|| ≤ |z - w|`: `Ent(|X|²) ≤ 2m 𝔼|X|²`.
 4. **End.** Let `A = 𝔼|X|² > 0` (if `A = 0` there is nothing to prove) and `a = 𝔼|X| > 0`. `log t ≤ t - 1` with `t = A/(a|X|)` at the points where `X ≠ 0`, multiplied by `|X|²`: `|X|² log(A/a) - (1/2)|X|² log|X|² ≤ A|X|/a - |X|²` (also if `X = 0`). Take averages: `A log(A/a) - (1/2) 𝔼|X|² log|X|² ≤ 0`. By 3, `𝔼|X|² log|X|² ≤ 2mA + A log A`. So `log(A/a) ≤ m + (1/2) log A`, that is `A^{1/2} ≤ e^m a`.
 5. **Random variables.** The law of `ω ↦ (ε_i(ω))_i` is the product of the laws (`iIndepFun_iff_map_fun_eq_pi_map`), each law is `(δ_1 + δ_{-1})/2` (from `h1`, `h2`, total mass one), so `∫ F(ε(ω)) dμ = 𝔼_{ε : ι → {±1}} F(ε)`. Another way: `ε_i = ±1` a.s.; split `Ω` into the `2^n` events `{ε = δ}`, each of probability `2^{-n}` by independence. A finite `ι` is replaced by `Fin n` through `Fintype.equivFin`.
+
+## Implementation notes
+* Step 1: the reduction to `a, b ≥ 0` is by `| |a| - |b| | ≤ |a - b|`, not by continuity. `D ≥ 0` and `D' ≥ 0` use one lemma: a function that vanishes at `b` and has a nonnegative derivative on `[b, ∞)` is nonnegative there.
+* Step 2: the triangle inequality in `ℓ²` is used in the form of Cauchy-Schwarz, `𝔼 f_1 f_{-1} ≤ h(1) h(-1)`.
+* Step 4 is a statement about any nonnegative function `f` on a finite set with `Ent(f²) ≤ 2m 𝔼f²` (`sqrt_expect_sq_le_of_entropy_le`).
+* Step 5: the second way (splitting into the events `{ε = δ}`); the law of the vector of signs is not computed.
+* `expect_norm_chaos_sq` (orthogonality of the chaos) is public because it is used in M6.
+

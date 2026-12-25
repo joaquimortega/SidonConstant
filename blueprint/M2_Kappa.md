@@ -15,3 +15,9 @@ Notation: `s_p = sinc(π/p)`, `a = ζ(2) = π²/6`.
    Numerically `1/(Q W) = 2.209243…` and `κ = 2.209226…`; the bounds needed are `2.209` and `2.210`, relative margins `1.0·10⁻⁴` and `3.4·10⁻⁴`. (With the primes `≤ 7` only: `1/(QW) = 2.209308`, also enough for the upper bound.)
    For the numbers: `sin(π/2) = 1`, `sin(π/3) = √3/2`; `sin(π/p)` for `p = 5, 7, 11, 13` by the Taylor polynomials with `Real.pi_gt_d6`, `Real.pi_lt_d6` (or more digits). `W` is a real power of a number near `1` (`(6/π²)/q = 0.98…`): use `exp` and `log` bounds, or `1 - y + …` as in (b).
    The implementer may choose other elementary bounds; the raw product would need the primes up to about 2000.
+
+## Implementation notes
+* Step 1: positivity is `Real.sinc_pos` with `|π/p| < π`. Steps 2 and 3 are one argument: `∑ log s_p` converges and the product is its exponential.
+* Step 5(a): the two Taylor bounds for `sinc` are needed, and proved, only on `(0, 1]`, from `TauCeti.sin_bound_seven`: `1 - x²/6 + x⁴/120 - x⁶/4900 ≤ sinc x ≤ 1 - x²/6 + x⁴/120`. The last coefficient of the lower bound is `1/4900` instead of `1/5040`, to absorb the error term of degree `9` of the sine.
+* Steps 5(b), 5(c): everything is in logarithmic form, so no real powers occur: for `0 < t ≤ 1/17`, `0 ≤ log sinc(πt) - a log(1 - t²) ≤ 0.33 t⁴` (`log_sinc_sub_bounds`), with the Taylor polynomial of degree `2` of `log(1 - u)`.
+* Numerical values: the products over the primes `≤ 13` are estimated by the Mathlib tactic `dyadic_interval`, after writing `sinc(π/p) = cos(π/2 - π/p)/(π/p)` (the tactic knows `cos`, not `sin`). No Taylor polynomials are used here. The file needs a `public meta import` of each extension of the tactic that it uses.

@@ -15,16 +15,11 @@ polynomials*, arXiv:0903.1455: `(𝔼|X|²)^{1/2} ≤ e^m 𝔼|X|` for a homogen
 `X` of order `m` with complex coefficients (`hypercontractivity`). The paper quotes it from
 de la Peña and Giné, *Decoupling*, Theorem 3.2.2, and Bonami.
 
-The proof is the logarithmic Sobolev inequality of Gross on the discrete cube, `Ent(f²) ≤ 2 𝓔(f,
-f)`, applied to `f = |X|`, for which `𝓔(f, f) ≤ m 𝔼|X|²`, and the inequality `log t ≤ t - 1`.
-
-## Implementation notes
-
-* The passage from the cube to independent random variables does not compute the law of the vector
-  of signs: almost surely every `ε_i` is `±1`, and each of the events `{ε = δ}` has probability
-  `2^{-n}` by independence.
-* `expect_norm_chaos_sq` (orthogonality of the chaos on the cube) is public because it is also used
-  outside this module.
+The proof is the logarithmic Sobolev inequality of Gross on the discrete cube `{±1}^n`,
+`Ent(f²) ≤ 2 𝓔(f, f)` (`logSobolev_cube`), obtained from the two-point inequality
+(`two_point_logSobolev`) by induction on `n`. It is applied to `f = |X|`, for which
+`𝓔(f, f) ≤ m 𝔼|X|²` by orthogonality, and the inequality `log t ≤ t - 1` gives the constant
+`e^m` (`hypercontractivity_cube`). Independent random signs have the uniform law on the cube.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -176,6 +171,82 @@ private theorem integral_eq_expect_signs {ι Ω : Type*} [Fintype ι] [Decidable
   rw [integral_indicator₀ (hEm δ), setIntegral_const, hEμ, smul_eq_mul, Fintype.card_fun,
     Fintype.card_units_int, one_div, inv_pow, Nat.cast_pow, Nat.cast_ofNat, inv_mul_eq_div]
 
+/-- The two-point inequality when one of the numbers is `0`. -/
+private lemma two_point_logSobolev_zero (a : ℝ) :
+    (a ^ 2 * Real.log (a ^ 2)) / 2 - a ^ 2 / 2 * Real.log (a ^ 2 / 2) ≤ a ^ 2 / 2 := by
+  rcases eq_or_ne a 0 with rfl | ha
+  · simp
+  have h : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (zero_lt_two' ℝ)]
+  rw [Real.log_div (pow_ne_zero _ ha) two_ne_zero]
+  linarith [mul_le_mul_of_nonneg_left h (sq_nonneg a)]
+
+/-- A function that vanishes at `b` and has a nonnegative derivative on `[b, ∞)` is nonnegative
+there. -/
+private lemma nonneg_of_hasDerivAt_nonneg_Ici {f f' : ℝ → ℝ} {a b : ℝ} (h0 : f b = 0)
+    (hd : ∀ t ∈ Set.Ici b, HasDerivAt f (f' t) t) (h : ∀ t ∈ Set.Ici b, 0 ≤ f' t)
+    (hab : b ≤ a) : 0 ≤ f a := by
+  have hm : MonotoneOn f (Set.Ici b) :=
+    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici b)
+      (fun t ht ↦ (hd t ht).continuousAt.continuousWithinAt)
+      (fun t ht ↦ (hd t (interior_subset ht)).hasDerivWithinAt)
+      fun t ht ↦ h t (interior_subset ht)
+  exact h0 ▸ hm Set.self_mem_Ici hab hab
+
+/-- The first derivative `(t - b) - t log (t²/s)`, `s = (t² + b²)/2`, of the difference of the two
+sides of the two-point inequality is nonnegative for `t ≥ b`: it vanishes at `b`, and its derivative
+is `u - 1 - log u ≥ 0` with `u = t²/s`. -/
+private lemma two_point_deriv_nonneg {b t : ℝ} (hb : 0 < b) (ht : b ≤ t) :
+    0 ≤ (t - b) - t * (Real.log (t ^ 2) - Real.log ((t ^ 2 + b ^ 2) / 2)) := by
+  have hpos : ∀ u ∈ Set.Ici b, 0 < u := fun u hu ↦ hb.trans_le hu
+  have hs : ∀ u : ℝ, 0 < (u ^ 2 + b ^ 2) / 2 := fun u ↦ by positivity
+  have hsq : ∀ u : ℝ, HasDerivAt (fun t ↦ t ^ 2) (2 * u) u := fun u ↦ by
+    simpa using hasDerivAt_pow 2 u
+  refine nonneg_of_hasDerivAt_nonneg_Ici
+    (f := fun t ↦ (t - b) - t * (Real.log (t ^ 2) - Real.log ((t ^ 2 + b ^ 2) / 2)))
+    (f' := fun t ↦ 1 - (1 * (Real.log (t ^ 2) - Real.log ((t ^ 2 + b ^ 2) / 2)) +
+      t * (2 * t / t ^ 2 - 2 * t / 2 / ((t ^ 2 + b ^ 2) / 2)))) ?_ (fun u hu ↦ ?_)
+    (fun u hu ↦ ?_) ht
+  · rw [show (b ^ 2 + b ^ 2) / 2 = b ^ 2 by ring]
+    ring
+  · exact ((hasDerivAt_id u).sub_const b).sub ((hasDerivAt_id u).mul
+      (((hsq u).log (pow_ne_zero _ (hpos u hu).ne')).sub
+        ((((hsq u).add_const _).div_const _).log (hs u).ne')))
+  · have hu0 := (hpos u hu).ne'
+    have hs0 := (hs u).ne'
+    have h := Real.log_le_sub_one_of_pos (div_pos (pow_pos (hpos u hu) 2) (hs u))
+    rw [Real.log_div (pow_ne_zero _ hu0) hs0] at h
+    have e : u * (2 * u / u ^ 2 - 2 * u / 2 / ((u ^ 2 + b ^ 2) / 2)) =
+        2 - u ^ 2 / ((u ^ 2 + b ^ 2) / 2) := by
+      field_simp
+    rw [e]
+    linarith
+
+/-- The two-point inequality for `0 < b ≤ a`: the difference of the two sides, as a function of
+`a`, vanishes at `b` and has a nonnegative derivative on `[b, ∞)`. -/
+private lemma two_point_logSobolev_of_pos {a b : ℝ} (hb : 0 < b) (hab : b ≤ a) :
+    (a ^ 2 * Real.log (a ^ 2) + b ^ 2 * Real.log (b ^ 2)) / 2 -
+      (a ^ 2 + b ^ 2) / 2 * Real.log ((a ^ 2 + b ^ 2) / 2) ≤ (a - b) ^ 2 / 2 := by
+  have hsq : ∀ t : ℝ, HasDerivAt (fun t ↦ t ^ 2) (2 * t) t := fun t ↦ by
+    simpa using hasDerivAt_pow 2 t
+  refine sub_nonneg.1 (nonneg_of_hasDerivAt_nonneg_Ici
+    (f := fun t ↦ (t - b) ^ 2 / 2 - ((t ^ 2 * Real.log (t ^ 2) + b ^ 2 * Real.log (b ^ 2)) / 2 -
+      (t ^ 2 + b ^ 2) / 2 * Real.log ((t ^ 2 + b ^ 2) / 2)))
+    (f' := fun t ↦ (t - b) - t * (Real.log (t ^ 2) - Real.log ((t ^ 2 + b ^ 2) / 2)))
+    ?_ (fun t ht ↦ ?_) (fun t ht ↦ two_point_deriv_nonneg hb ht) hab)
+  · rw [show (b ^ 2 + b ^ 2) / 2 = b ^ 2 by ring]
+    ring
+  have ht0 : t ≠ 0 := (hb.trans_le ht).ne'
+  have hs0 : (t ^ 2 + b ^ 2) / 2 ≠ 0 := (show 0 < (t ^ 2 + b ^ 2) / 2 by positivity).ne'
+  have hA := (((hasDerivAt_id t).sub_const b).pow 2).div_const 2
+  have hB := (((hsq t).mul ((hsq t).log (pow_ne_zero _ ht0))).add_const
+    (b ^ 2 * Real.log (b ^ 2))).div_const 2
+  have hC := (((hsq t).add_const (b ^ 2)).div_const 2).mul
+    ((((hsq t).add_const (b ^ 2)).div_const 2).log hs0)
+  refine (hA.sub (hB.sub hC)).congr_deriv ?_
+  simp only [id_eq]
+  field_simp
+  ring
+
 /-- The two-point inequality for nonnegative numbers. -/
 private lemma two_point_logSobolev_of_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (a ^ 2 * Real.log (a ^ 2) + b ^ 2 * Real.log (b ^ 2)) / 2 -
@@ -185,89 +256,8 @@ private lemma two_point_logSobolev_of_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 
     rw [add_comm (b ^ 2 * _), add_comm (b ^ 2)] at h
     linarith [show (b - a) ^ 2 = (a - b) ^ 2 by ring]
   rcases hb.eq_or_lt with rfl | hb0
-  · rcases ha.eq_or_lt with rfl | ha0
-    · simp
-    have h2 : Real.log ((a ^ 2 + 0 ^ 2) / 2) = Real.log (a ^ 2) - Real.log 2 := by
-      rw [show (a ^ 2 + 0 ^ 2) / 2 = a ^ 2 / 2 by ring,
-        Real.log_div (pow_ne_zero _ ha0.ne') two_ne_zero]
-    have h3 : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (zero_lt_two' ℝ)]
-    have h4 := mul_le_mul_of_nonneg_left h3 (sq_nonneg a)
-    rw [h2]
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, add_zero,
-      sub_zero]
-    linarith
-  set D : ℝ → ℝ := fun t ↦ (t - b) ^ 2 / 2 - ((t ^ 2 * Real.log (t ^ 2) +
-    b ^ 2 * Real.log (b ^ 2)) / 2 -
-      (t ^ 2 + b ^ 2) / 2 * Real.log ((t ^ 2 + b ^ 2) / 2)) with hD
-  set D' : ℝ → ℝ := fun t ↦ (t - b) - t * (Real.log (t ^ 2) - Real.log ((t ^ 2 + b ^ 2) / 2))
-    with hD'
-  have hpos : ∀ t ∈ Set.Ici b, 0 < t := fun t ht ↦ hb0.trans_le ht
-  have hs : ∀ t : ℝ, 0 < (t ^ 2 + b ^ 2) / 2 := fun t ↦ by positivity
-  have hsq : ∀ t : ℝ, HasDerivAt (fun t ↦ t ^ 2) (2 * t) t := fun t ↦ by
-    simpa using hasDerivAt_pow 2 t
-  have hlog : ∀ t ∈ Set.Ici b, HasDerivAt
-      (fun t ↦ Real.log (t ^ 2) - Real.log ((t ^ 2 + b ^ 2) / 2))
-      (2 * t / t ^ 2 - 2 * t / 2 / ((t ^ 2 + b ^ 2) / 2)) t := fun t ht ↦
-    ((hsq t).log (pow_ne_zero _ (hpos t ht).ne')).sub
-      ((((hsq t).add_const _).div_const _).log (hs t).ne')
-  have h1 : ∀ t ∈ Set.Ici b, HasDerivAt D (D' t) t := by
-    intro t ht
-    have ht0 := (hpos t ht).ne'
-    have hs0 := (hs t).ne'
-    have hA := (((hasDerivAt_id t).sub_const b).pow 2).div_const 2
-    have hB := (((hsq t).mul ((hsq t).log (pow_ne_zero _ ht0))).add_const
-      (b ^ 2 * Real.log (b ^ 2))).div_const 2
-    have hC := (((hsq t).add_const (b ^ 2)).div_const 2).mul
-      ((((hsq t).add_const (b ^ 2)).div_const 2).log hs0)
-    refine (hA.sub (hB.sub hC)).congr_deriv ?_
-    simp only [hD', id_eq]
-    field_simp
-    ring
-  have h2 : ∀ t ∈ Set.Ici b, HasDerivAt D'
-      (1 - (1 * (Real.log (t ^ 2) - Real.log ((t ^ 2 + b ^ 2) / 2)) +
-        t * (2 * t / t ^ 2 - 2 * t / 2 / ((t ^ 2 + b ^ 2) / 2)))) t := fun t ht ↦
-    ((hasDerivAt_id t).sub_const b).sub ((hasDerivAt_id t).mul (hlog t ht))
-  have h2nn : ∀ t ∈ Set.Ici b,
-      0 ≤ 1 - (1 * (Real.log (t ^ 2) - Real.log ((t ^ 2 + b ^ 2) / 2)) +
-        t * (2 * t / t ^ 2 - 2 * t / 2 / ((t ^ 2 + b ^ 2) / 2))) := by
-    intro t ht
-    have ht0 := (hpos t ht).ne'
-    have hs0 := (hs t).ne'
-    have hu : 0 < t ^ 2 / ((t ^ 2 + b ^ 2) / 2) := div_pos (pow_pos (hpos t ht) 2) (hs t)
-    have h := Real.log_le_sub_one_of_pos hu
-    rw [Real.log_div (pow_ne_zero _ ht0) hs0] at h
-    have e : t * (2 * t / t ^ 2 - 2 * t / 2 / ((t ^ 2 + b ^ 2) / 2)) =
-        2 - t ^ 2 / ((t ^ 2 + b ^ 2) / 2) := by
-      field_simp
-    rw [e]
-    linarith
-  have mono : ∀ (F F' : ℝ → ℝ), (∀ t ∈ Set.Ici b, HasDerivAt F (F' t) t) →
-      (∀ t ∈ Set.Ici b, 0 ≤ F' t) → F b ≤ F a := by
-    intro F F' hF hF'
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := F') (convex_Ici b)
-      (fun t ht ↦ (hF t ht).continuousAt.continuousWithinAt)
-      (fun t ht ↦ (hF t (interior_subset ht)).hasDerivWithinAt)
-      (fun t ht ↦ hF' t (interior_subset ht)) Set.self_mem_Ici hab hab
-  have hD'b : D' b = 0 := by
-    simp only [hD']
-    rw [show (b ^ 2 + b ^ 2) / 2 = b ^ 2 by ring]
-    ring
-  have hD'nn : ∀ t ∈ Set.Ici b, 0 ≤ D' t := by
-    intro t ht
-    have : D' b ≤ D' t := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici b)
-        (fun u hu ↦ (h2 u hu).continuousAt.continuousWithinAt)
-        (fun u hu ↦ (h2 u (interior_subset hu)).hasDerivWithinAt)
-        (fun u hu ↦ h2nn u (interior_subset hu)) Set.self_mem_Ici ht ht
-    rwa [hD'b] at this
-  have hDb : D b = 0 := by
-    simp only [hD]
-    rw [show (b ^ 2 + b ^ 2) / 2 = b ^ 2 by ring]
-    ring
-  have h := mono D D' h1 hD'nn
-  rw [hDb] at h
-  simp only [hD] at h
-  linarith
+  · simpa using two_point_logSobolev_zero a
+  exact two_point_logSobolev_of_pos hb0 hab
 
 /-- **The logarithmic Sobolev inequality for two points**: for `s = (a² + b²)/2`,
 `(a² log a² + b² log b²)/2 - s log s ≤ (a - b)²/2`. -/
@@ -278,7 +268,6 @@ theorem two_point_logSobolev (a b : ℝ) :
   simp only [sq_abs] at h
   have h2 := sq_le_sq.2 (abs_abs_sub_abs_le_abs_sub a b)
   linarith
-
 
 /-- **The logarithmic Sobolev inequality of Gross on the discrete cube** `{±1}^n` with the uniform
 probability: `𝔼 f² log f² - 𝔼 f² log 𝔼 f² ≤ (1/2) ∑_i 𝔼 |f(ε) - f(ε^{(i)})|²`, where `ε^{(i)}` is
@@ -334,17 +323,55 @@ theorem logSobolev_cube {n : ℕ} (f : (Fin n → ℤˣ) → ℝ) :
     rw [← hg1, ← hg2]
     linarith
 
-
-/-- Theorem 3 for the average over the discrete cube. -/
-theorem hypercontractivity_cube {n : ℕ} (m : ℕ) (x : Finset (Fin n) → ℂ) :
-    √(𝔼 ε : Fin n → ℤˣ, ‖chaos m x fun i ↦ ((ε i : ℤ) : ℝ)‖ ^ 2) ≤
-      Real.exp 1 ^ m * 𝔼 ε : Fin n → ℤˣ, ‖chaos m x fun i ↦ ((ε i : ℤ) : ℝ)‖ := by
+/-- The Dirichlet form of `|X|` for a chaos `X` of order `m`: changing one sign at a time,
+`∑_i 𝔼 (|X(ε)| - |X(ε^{(i)})|)² ≤ 4m 𝔼|X|²`. -/
+private lemma sum_expect_sq_norm_chaos_sub_le {n : ℕ} (m : ℕ) (x : Finset (Fin n) → ℂ) :
+    ∑ i, 𝔼 ε : Fin n → ℤˣ, (‖chaos m x fun j ↦ ((ε j : ℤ) : ℝ)‖ -
+        ‖chaos m x fun j ↦ ((Function.update ε i (-ε i) j : ℤ) : ℝ)‖) ^ 2 ≤
+      4 * m * 𝔼 ε : Fin n → ℤˣ, ‖chaos m x fun j ↦ ((ε j : ℤ) : ℝ)‖ ^ 2 := by
   set X : (Fin n → ℤˣ) → ℂ := fun ε ↦ chaos m x fun i ↦ ((ε i : ℤ) : ℝ) with hX
-  set f : (Fin n → ℤˣ) → ℝ := fun ε ↦ ‖X ε‖
-  change √(𝔼 ε, f ε ^ 2) ≤ Real.exp 1 ^ m * 𝔼 ε, f ε
+  change ∑ i, 𝔼 ε, (‖X ε‖ - ‖X (Function.update ε i (-ε i))‖) ^ 2 ≤ 4 * m * 𝔼 ε, ‖X ε‖ ^ 2
+  have hsum : 𝔼 ε, ‖X ε‖ ^ 2 = ∑ s ∈ Finset.univ.powersetCard m, ‖x s‖ ^ 2 :=
+    expect_norm_chaos_sq m x
+  have hi : ∀ i, 𝔼 ε, (‖X ε‖ - ‖X (Function.update ε i (-ε i))‖) ^ 2 ≤
+      ∑ s ∈ Finset.univ.powersetCard m, if i ∈ s then 4 * ‖x s‖ ^ 2 else 0 := by
+    intro i
+    calc 𝔼 ε, (‖X ε‖ - ‖X (Function.update ε i (-ε i))‖) ^ 2
+        ≤ 𝔼 ε, ‖X ε - X (Function.update ε i (-ε i))‖ ^ 2 := by
+          refine Finset.expect_le_expect fun ε _ ↦ ?_
+          rw [← sq_abs]
+          exact pow_le_pow_left₀ (abs_nonneg _) (abs_norm_sub_norm_le _ _) 2
+      _ = 𝔼 ε : Fin n → ℤˣ, ‖∑ s ∈ Finset.univ.powersetCard m,
+            (if i ∈ s then 2 * x s else 0) * ∏ j ∈ s, (((ε j : ℤ) : ℝ) : ℂ)‖ ^ 2 := by
+          refine Finset.expect_congr rfl fun ε _ ↦ ?_
+          simp only [hX, chaos, ← Finset.sum_sub_distrib]
+          congr 2
+          refine Finset.sum_congr rfl fun s _ ↦ ?_
+          rw [prod_sign_flip]
+          split_ifs <;> ring
+      _ = _ := by
+          rw [expect_norm_sum_signs_sq]
+          refine Finset.sum_congr rfl fun s _ ↦ ?_
+          split_ifs
+          · rw [norm_mul, Complex.norm_ofNat]
+            ring
+          · simp
+  refine (Finset.sum_le_sum fun i _ ↦ hi i).trans_eq ?_
+  rw [Finset.sum_comm, hsum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun s hs ↦ ?_
+  rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const,
+    (Finset.mem_powersetCard.1 hs).2, nsmul_eq_mul]
+  ring
+
+/-- An entropy bound `Ent(f²) ≤ 2m 𝔼f²` for a nonnegative function `f` gives
+`(𝔼f²)^{1/2} ≤ e^m 𝔼f`, by the inequality `log t ≤ t - 1`. -/
+private lemma sqrt_expect_sq_le_of_entropy_le {α : Type*} [Fintype α] (f : α → ℝ)
+    (hf0 : ∀ ε, 0 ≤ f ε) (m : ℕ)
+    (hLS : (𝔼 ε, f ε ^ 2 * Real.log (f ε ^ 2)) - (𝔼 ε, f ε ^ 2) * Real.log (𝔼 ε, f ε ^ 2) ≤
+      2 * m * 𝔼 ε, f ε ^ 2) :
+    √(𝔼 ε, f ε ^ 2) ≤ Real.exp 1 ^ m * 𝔼 ε, f ε := by
   set A := 𝔼 ε, f ε ^ 2 with hA
   set a := 𝔼 ε, f ε with ha
-  have hf0 : ∀ ε, 0 ≤ f ε := fun ε ↦ norm_nonneg _
   have ha0 : 0 ≤ a := Finset.expect_nonneg fun ε _ ↦ hf0 ε
   have hA0 : 0 ≤ A := Finset.expect_nonneg fun _ _ ↦ sq_nonneg _
   rcases hA0.eq_or_lt with h | hApos
@@ -355,41 +382,6 @@ theorem hypercontractivity_cube {n : ℕ} (m : ℕ) (x : Finset (Fin n) → ℂ)
     have hz := (Finset.expect_eq_zero_iff_of_nonneg
       fun ε _ ↦ hf0 ε).1 h.symm
     exact Finset.expect_eq_zero fun ε hε ↦ by rw [hz ε hε, zero_pow two_ne_zero]
-  -- the logarithmic Sobolev inequality
-  have hsum : ∑ s ∈ Finset.univ.powersetCard m, ‖x s‖ ^ 2 = A :=
-    (expect_norm_chaos_sq m x).symm
-  have hgrad : ∑ i, 𝔼 ε, (f ε - f (Function.update ε i (-ε i))) ^ 2 ≤ 4 * m * A := by
-    have hi : ∀ i, 𝔼 ε, (f ε - f (Function.update ε i (-ε i))) ^ 2 ≤
-        ∑ s ∈ Finset.univ.powersetCard m, if i ∈ s then 4 * ‖x s‖ ^ 2 else 0 := by
-      intro i
-      calc 𝔼 ε, (f ε - f (Function.update ε i (-ε i))) ^ 2
-          ≤ 𝔼 ε, ‖X ε - X (Function.update ε i (-ε i))‖ ^ 2 := by
-            refine Finset.expect_le_expect fun ε _ ↦ ?_
-            rw [← sq_abs]
-            exact pow_le_pow_left₀ (abs_nonneg _) (abs_norm_sub_norm_le _ _) 2
-        _ = 𝔼 ε : Fin n → ℤˣ, ‖∑ s ∈ Finset.univ.powersetCard m,
-              (if i ∈ s then 2 * x s else 0) * ∏ j ∈ s, (((ε j : ℤ) : ℝ) : ℂ)‖ ^ 2 := by
-            refine Finset.expect_congr rfl fun ε _ ↦ ?_
-            simp only [hX, chaos, ← Finset.sum_sub_distrib]
-            congr 2
-            refine Finset.sum_congr rfl fun s _ ↦ ?_
-            rw [prod_sign_flip]
-            split_ifs <;> ring
-        _ = _ := by
-            rw [expect_norm_sum_signs_sq]
-            refine Finset.sum_congr rfl fun s _ ↦ ?_
-            split_ifs
-            · rw [norm_mul, Complex.norm_ofNat]
-              ring
-            · simp
-    refine (Finset.sum_le_sum fun i _ ↦ hi i).trans_eq ?_
-    rw [Finset.sum_comm, ← hsum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun s hs ↦ ?_
-    rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const,
-      (Finset.mem_powersetCard.1 hs).2, nsmul_eq_mul]
-    ring
-  have hLS := logSobolev_cube f
-  rw [← hA] at hLS
   -- the inequality `log t ≤ t - 1`
   have hpt : ∀ ε, f ε ^ 2 * Real.log (A / a) - 1 / 2 * (f ε ^ 2 * Real.log (f ε ^ 2)) ≤
       A / a * f ε - f ε ^ 2 := by
@@ -417,6 +409,13 @@ theorem hypercontractivity_cube {n : ℕ} (m : ℕ) (x : Finset (Fin n) → ℂ)
   push_cast
   linarith
 
+/-- Theorem 3 for the average over the discrete cube. -/
+theorem hypercontractivity_cube {n : ℕ} (m : ℕ) (x : Finset (Fin n) → ℂ) :
+    √(𝔼 ε : Fin n → ℤˣ, ‖chaos m x fun i ↦ ((ε i : ℤ) : ℝ)‖ ^ 2) ≤
+      Real.exp 1 ^ m * 𝔼 ε : Fin n → ℤˣ, ‖chaos m x fun i ↦ ((ε i : ℤ) : ℝ)‖ := by
+  refine sqrt_expect_sq_le_of_entropy_le _ (fun _ ↦ norm_nonneg _) m ?_
+  refine (logSobolev_cube _).trans ?_
+  linarith [sum_expect_sq_norm_chaos_sub_le m x]
 
 /-- **Theorem 3 (hypercontractivity).** Let `ε_i` be independent random variables with `ℙ(ε_i = 1) =
 ℙ(ε_i = -1) = 1/2`, and let `X = ∑_{i_1 < ⋯ < i_m} x_{i_1, …, i_m} ε_{i_1} ⋯ ε_{i_m}` be a
@@ -446,6 +445,5 @@ theorem hypercontractivity {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω] {μ
   have h := hypercontractivity_cube m y
   simp only [← hre] at h
   exact h
-
 
 end SidonConstant
