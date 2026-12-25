@@ -28,8 +28,8 @@ open scoped Nat
 
 namespace SidonConstant
 
-/-- `S(1, n) = 1`: for `P = ∑ c_i z_i` take `z_i` with `c_i z_i = |c_i|`. (The vendored proof uses the
-Bohnenblust–Hille inequality.) -/
+/-- `S(1, n) = 1`: for `P = ∑ c_i z_i` take `z_i` with `c_i z_i = |c_i|`. (The vendored proof uses
+the Bohnenblust–Hille inequality.) -/
 theorem sidonConst_one {n : ℕ} (hn : 1 ≤ n) : sidonConst 1 n = 1 := by
   refine le_antisymm ((isLeast_sidonConst 1 n).2 ⟨zero_le_one, fun P hP ↦ ?_⟩)
     (one_le_sidonConst hn 1)
