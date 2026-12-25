@@ -7,3 +7,8 @@
 - **`exists_polarCoeff_eq`**. Take `P = ∑_β monomial (indexExponent β) (b β)`. It is homogeneous (`degree_indexExponent`), and `eval z P = multiForm b (fun _ ↦ z)` by `prod_apply_eq`. The coefficient at `indexExponent β` is `∑_{β' : [β'] = [β]} b β'`; `b` is constant there (`exists_perm_comp_eq_iff` and `hb`) and the number of terms is `classCard β` (`card_fiber`); so `polarCoeff P β = b β`.
 - **`supNorm_le_formSupNorm`**. `ciSup_le`: `P(z) = B(z, …, z)`. The supremum on the right is over a bounded set: `‖multiForm b z‖ ≤ ∑ ‖b β‖` on the polydisc.
 - **`coeffSum_eq_formCoeffSum`**. `sum_support_eq_sum_index hP (fun α ↦ ‖P.coeff α‖)`, and `‖polarCoeff P β‖ = ‖P.coeff [β]‖ / classCard β`.
+
+## Implementation notes
+* `polarization`: if `g` is not surjective, the sign `ε_{i₀}` of a missed index `i₀` is flipped
+  (`sum_prod_sign_mul_prod_sign_comp`); the sum over `ε` is not factored.
+* `nonempty_polydisc` is used here and in Lemma 1.

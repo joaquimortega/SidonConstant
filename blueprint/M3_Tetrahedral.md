@@ -7,3 +7,7 @@
   - `∫_0^1 e^{2πi k t/p} dt = (p/(2πik))(e^{2πik/p} - 1)` for `k ≥ 1`: for `k = 1` this gives (i); for `2 ≤ k ≤ m` let `p` be a prime factor of `k`; then `p ≤ m`, `e^{2πik/p} = 1`, and the factor of `p` is `0`: (ii).
   - (iii): `|r_m(t)| = |c_m|` and `|(p/(2πi))(e^{2πi/p} - 1)| = (p/(2π)) 2 sin(π/p) = sinc(π/p)` (`Complex.norm_exp_I_mul_ofReal_sub_one` or similar). So `|c_m| = (∏_{p ≤ m} sinc(π/p))⁻¹ ≤ κ` (`inv_prod_sinc_le_kappa`).
 - **Lemma 1**: for `z` in the polydisc `|z_i r(t_i)| ≤ κ`, and `norm_eval_le_pow_mul_supNorm` gives `|P(z_1 r(t_1), …)| ≤ κ^m ‖P‖_∞`; integrate over a probability space.
+
+## Implementation notes
+* `coeff_remainderPart`, `support_tetrahedralPart_subset` and `support_remainderPart_subset` are
+  public; they are used here and in Lemma 2.

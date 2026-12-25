@@ -135,6 +135,11 @@ private lemma sqrt_sum_sq_groupedCoeff_le (a : (Fin (k + 1) → Fin n) → ℂ) 
 
 end Grouping
 
+/-- The coefficients of `T(B)` vanish outside the injective indices. -/
+private lemma formTetrahedral_apply_of_not_injective {σ : Type*} {m : ℕ} (b : (Fin m → σ) → ℂ)
+    (β : Fin m → σ) (hβ : ¬ Function.Injective β) : formTetrahedral b β = 0 :=
+  Set.indicator_of_notMem (s := {β | Function.Injective β}) hβ _
+
 /-- The coefficients of `T(B)` at `(i, γ)` depend only on the image of the injective `γ`. -/
 private lemma formTetrahedral_polarCoeff_cons_congr {k n : ℕ} (P : MvPolynomial (Fin n) ℂ)
     (i : Fin n) (γ γ' : Fin k → Fin n) (hγ : Function.Injective γ) (hγ' : Function.Injective γ')
@@ -151,7 +156,6 @@ private lemma formTetrahedral_polarCoeff_cons_congr {k n : ℕ} (P : MvPolynomia
   have hmem : Function.Injective (Fin.cons i γ : Fin (k + 1) → Fin n) ↔
       Function.Injective (Fin.cons i γ' : Fin (k + 1) → Fin n) := by
     simp only [Fin.cons_injective_iff, hrange, hγ, hγ']
-  classical
   simp only [formTetrahedral, Set.indicator_apply, Set.mem_ofPred_eq, hmem,
     polarCoeff_congr P hexp]
 
@@ -168,8 +172,7 @@ private lemma exists_sum_norm_chaos_eq_norm_polarForm {k n : ℕ} (P : MvPolynom
   set X : Fin n → ℂ := fun i ↦ chaos k (groupedCoeff a i) fun j ↦ ((ε j : ℤ) : ℝ) with hX
   change ∃ lam : Fin n → ℂ, _ ∧ ∑ i, ‖X i‖ = _
   set lam : Fin n → ℂ := fun i ↦ starRingEnd ℂ (X i) / ‖X i‖ with hlam
-  have h0 : ∀ β, ¬ Function.Injective β → a β = 0 := fun β hβ ↦
-    Set.indicator_of_notMem (s := {β | Function.Injective β}) hβ _
+  have h0 : ∀ β, ¬ Function.Injective β → a β = 0 := formTetrahedral_apply_of_not_injective _
   have hlamX : ∀ i, lam i * X i = ‖X i‖ := by
     intro i
     rcases eq_or_ne (X i) 0 with h | h
@@ -213,7 +216,7 @@ private lemma sum_norm_chaos_groupedCoeff_le {k n : ℕ} {P : MvPolynomial (Fin 
   rw [h]
   exact (norm_polarForm_update_le (isHomogeneous_tetrahedralPart hP) 0 hε hlam).trans
     (mul_le_mul (harris_factor_le_exp_one k) (supNorm_tetrahedralPart_le hP)
-      (Real.iSup_nonneg fun _ ↦ norm_nonneg _) (Real.exp_pos 1).le)
+      (supNorm_nonneg _) (Real.exp_pos 1).le)
 
 /-- Lemma 3 for `m = 0`: the form is a constant. -/
 private lemma formCoeffSum_tetrahedral_zero_le {n : ℕ} (P : MvPolynomial (Fin n) ℂ) :
@@ -237,8 +240,7 @@ theorem formCoeffSum_tetrahedral_le {m n : ℕ} {P : MvPolynomial (Fin n) ℂ}
   obtain _ | k := m
   · simpa using formCoeffSum_tetrahedral_zero_le P
   set a := formTetrahedral (polarCoeff (m := k + 1) P)
-  have h0 : ∀ β, ¬ Function.Injective β → a β = 0 := fun β hβ ↦
-    Set.indicator_of_notMem (s := {β | Function.Injective β}) hβ _
+  have h0 : ∀ β, ¬ Function.Injective β → a β = 0 := formTetrahedral_apply_of_not_injective _
   have hi : ∀ i, ∑ γ : Fin k → Fin n, ‖a (Fin.cons i γ)‖ ≤
       √((n - 1).choose k) * (Real.exp 1 ^ k *
         𝔼 ε : Fin n → ℤˣ, ‖chaos k (groupedCoeff a i) fun j ↦ ((ε j : ℤ) : ℝ)‖) := by

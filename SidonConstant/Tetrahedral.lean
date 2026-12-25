@@ -7,6 +7,7 @@ module
 
 public import SidonConstant.Kappa
 public import SidonConstant.Polarization
+public import TauCeti.MeasureTheory.Function.L1Space.Integrable
 
 /-!
 # The tetrahedral part of a homogeneous polynomial
@@ -16,6 +17,9 @@ polynomials*, arXiv:0903.1455. **Lemma 1**: `‖T(P)‖_∞ ≤ κ^m ‖P‖_∞
 `m`-homogeneous polynomial `P` (`supNorm_tetrahedralPart_le`). The proof averages `P` over the
 functions `r_m(t) = c_m exp(2πi ∑ t_k / p_k)`, which have mean `1` and whose powers of exponents
 `2, …, m` have mean `0`.
+
+The file also gives the coefficients and supports of `T(P)` and `R(P)`, the splitting
+`|||P|||₁ = |||R(P)|||₁ + |||T(P)|||₁` and the identity `T(B)` = form of `T(P)`.
 -/
 
 open MvPolynomial BohnenblustHille MeasureTheory
@@ -43,20 +47,38 @@ theorem isHomogeneous_tetrahedralPart {P : MvPolynomial σ ℂ} (hP : P.IsHomoge
   rw [coeff_tetrahedralPart] at hα
   exact hP (by aesop)
 
+/-- The coefficients of the remainder `R(P)`: those of `P` at the monomials which have a power of
+degree `2` or higher, and `0` at the tetrahedral ones. -/
+theorem coeff_remainderPart (P : MvPolynomial σ ℂ) (α : σ →₀ ℕ) :
+    (remainderPart P).coeff α = if ∀ i ∈ α.support, α i ≤ 1 then 0 else P.coeff α := by
+  rw [remainderPart, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, coeff_tetrahedralPart]
+  split_ifs <;> simp
+
+/-- The monomials of `T(P)` are monomials of `P`. -/
+theorem support_tetrahedralPart_subset (P : MvPolynomial σ ℂ) :
+    (tetrahedralPart P).support ⊆ P.support := by
+  intro α
+  simp only [mem_support_iff, coeff_tetrahedralPart]
+  split_ifs <;> simp
+
+/-- The monomials of `R(P)` are monomials of `P`. -/
+theorem support_remainderPart_subset (P : MvPolynomial σ ℂ) :
+    (remainderPart P).support ⊆ P.support := by
+  intro α
+  simp only [mem_support_iff, coeff_remainderPart]
+  split_ifs <;> simp
+
 /-- `|||P|||₁ = |||R(P)|||₁ + |||T(P)|||₁`. -/
 theorem coeffSum_eq_add (P : MvPolynomial σ ℂ) :
     coeffSum P = coeffSum (remainderPart P) + coeffSum (tetrahedralPart P) := by
-  classical
   have key : ∀ Q : MvPolynomial σ ℂ, Q.support ⊆ P.support →
       coeffSum Q = ∑ α ∈ P.support, ‖Q.coeff α‖ := fun Q h ↦
     Finset.sum_subset h fun α _ hα ↦ by simpa using hα
-  have hT : ∀ α, (tetrahedralPart P).coeff α = 0 ∨ (tetrahedralPart P).coeff α = P.coeff α := by
-    intro α; rw [coeff_tetrahedralPart]; split_ifs <;> simp
-  rw [key (remainderPart P), key (tetrahedralPart P), ← Finset.sum_add_distrib, coeffSum]
-  · refine Finset.sum_congr rfl fun α _ ↦ ?_
-    rcases hT α with h | h <;> simp [remainderPart, h]
-  · intro α; rcases hT α with h | h <;> simp [h]
-  · intro α; rcases hT α with h | h <;> simp [remainderPart, h]
+  rw [key _ (support_remainderPart_subset P), key _ (support_tetrahedralPart_subset P),
+    ← Finset.sum_add_distrib, coeffSum]
+  refine Finset.sum_congr rfl fun α _ ↦ ?_
+  rw [coeff_remainderPart, coeff_tetrahedralPart]
+  split_ifs <;> simp
 
 /-- The multilinear form that corresponds to `T(P)` is `T(B)`. -/
 theorem polarCoeff_tetrahedralPart (P : MvPolynomial σ ℂ) :
@@ -87,15 +109,13 @@ theorem polarCoeff_tetrahedralPart (P : MvPolynomial σ ℂ) :
 /-- A bounded function with integral `1` has integrable powers: it is a.e. strongly measurable,
 since otherwise its integral would be `0`. -/
 private lemma integrable_pow_of_norm_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {r : Ω → ℂ} {K : ℝ} (hK : ∀ t, ‖r t‖ ≤ K) (h1 : ∫ t, r t ∂μ = 1)
+    [IsFiniteMeasure μ] {r : Ω → ℂ} {K : ℝ} (hK : ∀ t, ‖r t‖ ≤ K) (h1 : ∫ t, r t ∂μ = 1)
     (k : ℕ) : Integrable (fun t ↦ r t ^ k) μ := by
   have hr : AEStronglyMeasurable r μ := by
     by_contra h
     rw [integral_undef fun hi ↦ h hi.aestronglyMeasurable] at h1
     exact zero_ne_one h1
-  refine Integrable.of_bound (hr.pow k) (K ^ k) (.of_forall fun t ↦ ?_)
-  rw [norm_pow]
-  exact pow_le_pow_left₀ (norm_nonneg _) (hK t) k
+  exact TauCeti.integrable_pow_of_ae_norm_le hr (.of_forall hK) k
 
 /-- The moment `∫ ∏ᵢ r(tᵢ)^{αᵢ}` of a monomial of degree `m` is `1` if the monomial is
 tetrahedral, and `0` otherwise. -/
@@ -134,12 +154,11 @@ theorem eval_tetrahedralPart_eq_integral [Fintype σ] {Ω : Type*} [MeasurableSp
     {P : MvPolynomial σ ℂ} (hP : P.IsHomogeneous m) (z : σ → ℂ) :
     eval z (tetrahedralPart P) =
       ∫ t : σ → Ω, eval (fun i ↦ z i * r (t i)) P ∂(Measure.pi fun _ ↦ μ) := by
-  have hT : (tetrahedralPart P).support ⊆ P.support := by
-    intro α; simp only [mem_support_iff, coeff_tetrahedralPart]; split_ifs <;> simp
   calc eval z (tetrahedralPart P)
       = ∑ α ∈ P.support, (P.coeff α * ∏ i, z i ^ α i) *
           ∫ t : σ → Ω, ∏ i, r (t i) ^ α i ∂(Measure.pi fun _ ↦ μ) := by
-        rw [eval_eq', Finset.sum_subset hT fun α _ h ↦ by rw [notMem_support_iff.mp h, zero_mul]]
+        rw [eval_eq', Finset.sum_subset (support_tetrahedralPart_subset P)
+          fun α _ h ↦ by rw [notMem_support_iff.mp h, zero_mul]]
         refine Finset.sum_congr rfl fun α hα ↦ ?_
         rw [integral_prod_pow_eq_ite h1 h0 α
             (by_contra fun hne ↦ mem_support_iff.mp hα (hP.coeff_eq_zero hne)),
@@ -273,7 +292,7 @@ theorem norm_averagingFun_le (m : ℕ) (t : {p : Fin (m + 1) // (p : ℕ).Prime}
 theorem supNorm_tetrahedralPart_le [Finite σ] {P : MvPolynomial σ ℂ} (hP : P.IsHomogeneous m) :
     supNorm (tetrahedralPart P) ≤ kappa ^ m * supNorm P := by
   have := Fintype.ofFinite σ
-  have : Nonempty (polydisc σ) := ⟨⟨0, by simp [polydisc]⟩⟩
+  have := nonempty_polydisc σ
   have hκ : 0 < kappa := lt_of_lt_of_le one_pos one_le_kappa
   refine ciSup_le fun z ↦ ?_
   rw [eval_tetrahedralPart_eq_integral (norm_averagingFun_le m) (integral_averagingFun m)
@@ -282,8 +301,7 @@ theorem supNorm_tetrahedralPart_le [Finite σ] {P : MvPolynomial σ ℂ} (hP : P
     (.of_forall fun t ↦ ?_)).trans (by simp)
   refine norm_eval_le_pow_mul_supNorm hP hκ fun i ↦ ?_
   rw [norm_mul]
-  calc _ ≤ 1 * kappa := mul_le_mul (z.property i).le (norm_averagingFun_le _ _) (norm_nonneg _)
-        zero_le_one
-    _ = _ := one_mul _
+  exact (mul_le_of_le_one_left (norm_nonneg _) (z.property i).le).trans
+    (norm_averagingFun_le _ _)
 
 end SidonConstant

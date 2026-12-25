@@ -7,6 +7,7 @@ module
 
 public import SidonConstant.Defs
 public import BohnenblustHille.Polar
+public import TauCeti.Data.Fintype.Card.Embedding
 
 /-!
 # Homogeneous polynomials and symmetric multilinear forms
@@ -105,9 +106,8 @@ theorem polarization {P : MvPolynomial σ ℂ} (hP : P.IsHomogeneous m) (z : Fin
       exact congrArg _ (polarForm_comp_perm P z (Equiv.ofBijective g hb))
     · exact zero_mul _
   have hcard : (Finset.univ.filter fun g : Fin m → Fin m ↦ Function.Injective g).card = m ! := by
-    rw [← Fintype.card_subtype,
-      Fintype.card_congr (Equiv.subtypeInjectiveEquivEmbedding (Fin m) (Fin m)),
-      Fintype.card_embedding_eq, Fintype.card_fin, Nat.descFactorial_self]
+    rw [← Fintype.card_subtype, Fintype.card_subtype_injective, Fintype.card_fin,
+      Nat.descFactorial_self]
   simp_rw [eval_sum_eq_sum_polarForm hP, Finset.mul_sum (Finset.univ : Finset (Fin m → Fin m))]
   rw [Finset.sum_comm]
   simp_rw [hterm]
@@ -147,10 +147,14 @@ private lemma norm_multiForm_le_formCoeffSum (b : (Fin m → σ) → ℂ) (z : F
   exact mul_le_of_le_one_right (norm_nonneg _)
     (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _) fun k _ ↦ hz k _)
 
+/-- The polydisc is not empty, since it contains `0`. -/
+theorem nonempty_polydisc (σ : Type*) : Nonempty (polydisc σ) :=
+  ⟨⟨0, by simp [polydisc]⟩⟩
+
 /-- `‖P‖_∞ ≤ ‖B‖_∞`. -/
 theorem supNorm_le_formSupNorm {P : MvPolynomial σ ℂ} (hP : P.IsHomogeneous m) :
     supNorm P ≤ formSupNorm (polarCoeff (m := m) P) := by
-  have : Nonempty (polydisc σ) := ⟨⟨0, by simp [polydisc]⟩⟩
+  have := nonempty_polydisc σ
   refine ciSup_le fun z ↦ ?_
   rw [← polarForm_diag hP]
   refine le_ciSup (f := fun z : Fin m → polydisc σ ↦

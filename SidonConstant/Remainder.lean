@@ -14,16 +14,6 @@ public import SidonConstant.Tetrahedral
 polynomials*, arXiv:0903.1455: `|||R(P)|||₁ ≤ (2me n^{m-1}/(m-1)!)^{1/2} ‖P‖_∞` when `n > m²`
 (`coeffSum_remainderPart_le`), by the Cauchy–Schwarz inequality and the number of monomials that are
 not tetrahedral, `binom(n+m-1, m) - binom(n, m)`.
-
-## Implementation notes
-
-* Both estimates are proved for `n ≥ m²` and without the factor `2` (the private lemmas
-  `choose_sub_choose_le_of_sq_le` and `coeffSum_remainderPart_le_of_sq_le`); the public statements
-  are those of the paper.
-* NOTEBOOK: the printed proof uses `(1 - m/n)^m ≥ e^{-m²/n}`, which is false. We use Bernoulli's
-  inequality `(1 - m/n)^m ≥ 1 - m²/n` and `e^x - 1 + x ≤ ex` on `[0, 1]`.
-* NOTEBOOK: the number of monomials that are not tetrahedral is `binom(n+m-1, m) - binom(n, m)`;
-  the paper has `n + m + 1`.
 -/
 
 open MvPolynomial BohnenblustHille
@@ -38,7 +28,6 @@ namespace SidonConstant
 theorem card_not_tetrahedral (m n : ℕ) :
     ((Finset.univ : Finset (Fin n)).finsuppAntidiag m |>.filter fun α ↦ ∃ i, 1 < α i).card =
       (n + m - 1).choose m - n.choose m := by
-  classical
   have h := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin n)).finsuppAntidiag m) (fun α ↦ ∃ i, 1 < α i)
   rw [Finset.card_finsuppAntidiag_nat_eq_choose, Finset.card_univ, Fintype.card_fin] at h
@@ -91,9 +80,11 @@ private lemma choose_sub_choose_le_of_sq_le {m n : ℕ} (hn : m ^ 2 ≤ n) :
           rw [mul_add, mul_div_cancel₀ _ hn0.ne', mul_one]
           exact_mod_cast (by omega : n + m - 1 ≤ n + m)
       _ = (n : ℝ) ^ m / m ! * (1 + m / n) ^ m := by rw [mul_pow]; ring
-      _ ≤ (n : ℝ) ^ m / m ! * (Real.exp (m / n)) ^ m := by
-          gcongr; linarith [Real.add_one_le_exp ((m : ℝ) / n)]
-      _ = _ := by rw [← Real.exp_natCast_mul]; congr 2; rw [hx]; ring
+      _ ≤ _ := by
+          have h : (m : ℝ) / n = x / m := by rw [hx]; field_simp
+          rw [h]
+          gcongr
+          exact Real.one_add_div_pow_le_exp (by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)])
   have h2 : (n : ℝ) ^ m / m ! * (1 - x) ≤ (n.choose m : ℝ) := by
     have hb := one_add_mul_le_pow (a := -((m : ℝ) / n)) (by
       have : (m : ℝ) / n ≤ 1 := by rw [div_le_one hn0]; exact_mod_cast hmn
@@ -138,16 +129,10 @@ private lemma coeffSum_remainderPart_le_of_sq_le {m n : ℕ} (hn : m ^ 2 ≤ n)
     {P : MvPolynomial (Fin n) ℂ} (hP : P.IsHomogeneous m) :
     coeffSum (remainderPart P) ≤
       √(m * Real.exp 1 * ((n : ℝ) ^ (m - 1) / (m - 1)!)) * supNorm P := by
-  classical
-  have hc : ∀ α, (remainderPart P).coeff α =
-      if ∀ i ∈ α.support, α i ≤ 1 then 0 else P.coeff α := by
-    intro α
-    rw [remainderPart, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, coeff_tetrahedralPart]
-    split_ifs <;> simp
   have hsub : (remainderPart P).support ⊆
       ((Finset.univ : Finset (Fin n)).finsuppAntidiag m |>.filter fun α ↦ ∃ i, 1 < α i) := by
     intro α hα
-    rw [mem_support_iff, hc] at hα
+    rw [mem_support_iff, coeff_remainderPart] at hα
     split_ifs at hα with h
     · exact absurd rfl hα
     push Not at h
@@ -172,11 +157,10 @@ private lemma coeffSum_remainderPart_le_of_sq_le {m n : ℕ} (hn : m ^ 2 ≤ n)
     exact h3.trans ((choose_sub_choose_le_of_sq_le hn).trans (le_of_eq (by ring)))
   have hsq : ∑ α ∈ (remainderPart P).support, ‖(remainderPart P).coeff α‖ ^ 2 ≤ supNorm P ^ 2 := by
     refine le_trans ?_ (sum_sq_norm_coeff_le_supNorm_sq P)
-    have : (remainderPart P).support ⊆ P.support := by
-      intro α; simp only [mem_support_iff, hc]; split_ifs <;> simp
     refine (Finset.sum_le_sum fun α _ ↦ ?_).trans
-      (Finset.sum_le_sum_of_subset_of_nonneg this fun _ _ _ ↦ by positivity)
-    rw [hc]; split_ifs <;> simp
+      (Finset.sum_le_sum_of_subset_of_nonneg (support_remainderPart_subset P)
+        fun _ _ _ ↦ by positivity)
+    rw [coeff_remainderPart]; split_ifs <;> simp
   have hcs := sq_sum_le_card_mul_sum_sq (s := (remainderPart P).support)
     (f := fun α ↦ ‖(remainderPart P).coeff α‖)
   have hS := supNorm_nonneg P

@@ -17,4 +17,6 @@ The bound that the proof gives is `e^{m-1}(m/(m-1))^{m-1} κ^m binom(n-1, m-1)^{
   since `T(B)` vanishes elsewhere.
 * Step 4: no maximum over `ε` is taken; the bound holds for every `ε` and is averaged.
   `λ_i = conj(X_i)/‖X_i‖`, with `0 / 0 = 0`, gives the value `0` when `X_i = 0`.
+* Step 5: the Harris factor is bounded with `Real.add_one_le_exp`
+  (`harris_factor_le_exp_one`), also for `m = 1`.
 * Only `m = 0` is a separate case (`formCoeffSum_tetrahedral_zero_le`); `n = 0` needs none.
