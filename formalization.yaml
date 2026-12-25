@@ -1,0 +1,370 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "The Sidon constant for homogeneous polynomials (Ortega-Cerdà–Ounaïes–Seip 2009)"
+  description: >-
+    A Lean 4 / Mathlib formalization of J. Ortega-Cerdà, M. Ounaïes, K. Seip, "The Sidon constant for
+    homogeneous polynomials", arXiv:0903.1455 (2009).
+
+    Main results formalized: Theorem 1 (the Sidon constant of the monomials of degree m in n variables is at
+    most C^m sqrt(n^(m-1)/(m-1)!) for n > m^2), with its optimality up to a factor exponential in m; Theorem 2
+    (the n-dimensional Bohr radius is at least gamma sqrt(log n/n)), with gamma = 0.21 for all n and the
+    asymptotic constant 1/sqrt(2e(1+log kappa)); Lemma 1 (the tetrahedral part of a homogeneous polynomial,
+    with the constant kappa = 2.209... given by a product over the primes); Theorem 3 (hypercontractivity of
+    the Rademacher chaos with the constant e^m, for complex coefficients), which the paper quotes.
+
+    Techniques. Averaging over a product of tori; polarization and Harris's inequality; the logarithmic Sobolev
+    inequality on the discrete cube; random polynomials; Wiener's lemma; Euler's product for zeta(2) in the
+    numerical estimate of kappa.
+
+    The formalization was directed by an author of the paper (J. Ortega-Cerdà). NOTEBOOK.md records the
+    errors, gaps and misprints found, and the changes; a corrected version of the paper is
+    fixed/sidonconstant_fixed.pdf.
+  authors:
+    - "Claude Opus 5.6 and Claude Sonnet 5.6 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "The Sidon constant for homogeneous polynomials"
+    authors: ["Joaquim Ortega-Cerdà", "Myriam Ounaïes", "Kristian Seip"]
+    id: "arXiv:0903.1455"
+    type: "preprint"
+    location: "the whole paper"
+    relationship: "formalizes"
+    note: >-
+      The errors and gaps found, and how they are repaired, are in NOTEBOOK.md.
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/joaquimortega/MR2811605"
+    relationship: "builds-on"
+    note: "11 files are copied without changes in BohnenblustHille/ (VENDORED.md). The Bohnenblust-Hille inequality proved there is not used."
+  - id: "https://github.com/joaquimortega/AnalysisToolkit"
+    relationship: "builds-on"
+    note: "Dependency (v0.5.0); it fixes the versions of Mathlib and Tau Ceti."
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: "Dependency (commit b1f62893)."
+
+classification:
+  arxiv: ["math.CV", "math.FA", "math.PR"]
+  msc2020: ["32A05", "43A46", "60E15"]
+
+status:
+  scope: >-
+    Everything the paper proves, and the quoted results that its proofs use, without literature
+    hypotheses. 3363 lines in SidonConstant/ (11 files); no sorry, axiom or
+    native_decide; no linter warning with the Mathlib standard set; 41 theorems checked by lake comparator.
+    Not formalized (quoted in the paper for the history, and not used): Queffelec's inequality for the
+    coefficients, and the earlier estimate of the Bohr radius by Defant and Frerick.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "SidonConstant.theorem1"
+      file: "SidonConstant/SidonEstimate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.theorem2"
+      file: "SidonConstant/BohrLower.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.hypercontractivity"
+      file: "SidonConstant/Hypercontractivity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.supNorm_tetrahedralPart_le"
+      file: "SidonConstant/Tetrahedral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.multipliable_sinc_pi_div_prime"
+      file: "SidonConstant/Kappa.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.kappa_bounds"
+      file: "SidonConstant/Kappa.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.coeffSum_remainderPart_le"
+      file: "SidonConstant/Remainder.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.card_not_tetrahedral"
+      file: "SidonConstant/Remainder.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.formCoeffSum_tetrahedral_le"
+      file: "SidonConstant/TetrahedralSidon.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.sidonConst_le_explicit"
+      file: "SidonConstant/SidonEstimate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.formula2"
+      file: "SidonConstant/SidonEstimate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.sidonConst_two_sided"
+      file: "SidonConstant/SidonEstimate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.exists_tendsto_zero_le_bohrRadius_div"
+      file: "SidonConstant/BohrLower.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.bohrRadius_ge_mul_sqrt"
+      file: "SidonConstant/Gamma.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.exists_bohrRadius_eq_mul_sqrt"
+      file: "SidonConstant/Gamma.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.polarization"
+      file: "SidonConstant/Polarization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.exists_polarCoeff_eq"
+      file: "SidonConstant/Polarization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.multiForm_single"
+      file: "SidonConstant/Polarization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.supNorm_le_formSupNorm"
+      file: "SidonConstant/Polarization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.coeffSum_eq_formCoeffSum"
+      file: "SidonConstant/Polarization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.coeffSum_eq_add"
+      file: "SidonConstant/Tetrahedral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.polarCoeff_tetrahedralPart"
+      file: "SidonConstant/Tetrahedral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.harris"
+      file: "BohnenblustHille/Polar.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.polarForm_diag"
+      file: "BohnenblustHille/Polar.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.polarForm_comp_perm"
+      file: "BohnenblustHille/Polar.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.exists_perm_comp_eq_iff"
+      file: "BohnenblustHille/Polar.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.wiener"
+      file: "BohnenblustHille/BohrRadius.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.isLeast_sidonConst"
+      file: "BohnenblustHille/MainTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.sidonConst_one"
+      file: "SidonConstant/SidonEstimate.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.log_pow_div_le_factorial"
+      file: "SidonConstant/BohrLower.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.sqrt_choose_le"
+      file: "SidonConstant/BohrLower.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.integral_averagingFun"
+      file: "SidonConstant/Tetrahedral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.integral_averagingFun_pow"
+      file: "SidonConstant/Tetrahedral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SidonConstant.norm_averagingFun_le"
+      file: "SidonConstant/Tetrahedral.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.sidonConst_le_sqrt_choose"
+      file: "BohnenblustHille/MainTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.sidonConst_eq_unconditionalConst"
+      file: "BohnenblustHille/MainTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.exists_rpow_le_pow_mul_sidonConst"
+      file: "BohnenblustHille/RandomPolynomials.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.isGreatest_bohrRadius"
+      file: "BohnenblustHille/BohrRadius.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.bohrRadius_one"
+      file: "BohnenblustHille/BohrRadius.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.one_third_mul_sqrt_le_bohrRadius"
+      file: "BohnenblustHille/BohrRadius.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BohnenblustHille.bohrRadius_le_two_mul_sqrt"
+      file: "BohnenblustHille/RandomPolynomials.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One coordinator session: definitions, statements, a proof document per module, merging, the
+        corrected paper. Two independent referee agents reviewed the statements and the proof
+        documents, and found Lean proofs of many statements while testing them. Each agent worked in its own git worktree with a memory-capped build wrapper; a
+        script listed at every merge the statements that had changed. Further agents did the quality
+        pass (blueprint/QUALITY_PASS.md).
+      cost:
+        wall_time: "one day (25 December 2026)"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only; Lean builds on one Linux workstation"
+      prompting_notes: >-
+        Guides for implementers and reviewers (blueprint/GUIDE_*.md); statements frozen after review.
+    - method: "agent"
+      models: ["claude-sonnet-5-6"]
+      framework: "Claude Code"
+      tool_setup: "Implementers: proofs of the reviewed scaffold from the module documents."
+      cost:
+        wall_time: "included above"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only"
+  spend_usd: "subscription-based usage"
+
+fidelity:
+  divergences: >-
+    Polynomials are MvPolynomial (Fin n) over the complex numbers, and the symmetric form of a polynomial is given
+    by its coefficients. Theorem 1 is proved without the hypothesis m > 1 and Lemma 3 without m < n. The proof of
+    Lemma 2 is corrected. Theorem 3, quoted in the paper, is proved with the logarithmic Sobolev inequality on the
+    discrete cube; the estimate (2), quoted too, is deduced from Theorem 1. The list of changes is in NOTEBOOK.md,
+    section 2.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent referee agents (reviews/rv1, rv2)"
+  notes: >-
+    Definitions, statements and proof documents were reviewed before the implementation. The few statements
+    added or strengthened in answer to the reviews were not reviewed again. The main statements are checked
+    by lake comparator against the self-contained SidonConstantChallenge.lean.
+
+alignment:
+  namespace: "SidonConstant"
+  note: "Definitions: SidonConstant/Defs.lean. Correspondence with the paper: README.md."
+
+acknowledgements: >-
+  Mathlib; Tau Ceti (TauCetiProject); leanprover/comparator; the formalization.yaml schema of the
+  mathlib-initiative.
