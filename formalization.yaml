@@ -62,7 +62,7 @@ classification:
 status:
   scope: >-
     Everything the paper proves, and the quoted results that its proofs use, without literature
-    hypotheses. 3363 lines in SidonConstant/ (11 files); no sorry, axiom or
+    hypotheses. 3227 lines in SidonConstant/ (11 files); no sorry, axiom or
     native_decide; no linter warning with the Mathlib standard set; 41 theorems checked by lake comparator.
     Not formalized (quoted in the paper for the history, and not used): Queffelec's inequality for the
     coefficients, and the earlier estimate of the Bohr radius by Defant and Frerick.

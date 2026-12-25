@@ -48,7 +48,7 @@ A corrected version of the paper is [`fixed/sidonconstant_fixed.pdf`](fixed/sido
 ## Status
 
 **No `sorry`.** The main theorems depend only on `propext`, `Classical.choice` and `Quot.sound`. 41 theorems are accepted by [comparator](https://github.com/leanprover/comparator) against the self-contained file [`SidonConstantChallenge.lean`](SidonConstantChallenge.lean)
-(see [`comparator/README.md`](comparator/README.md)). The new part has 3363 lines in 11 files, and builds without warnings with the Mathlib standard linter set; see [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
+(see [`comparator/README.md`](comparator/README.md)). The new part has 3227 lines in 11 files, and builds without warnings with the Mathlib standard linter set; see [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
 
 ## Building
 

@@ -1,0 +1,52 @@
+Resolving dependencies
+Building SidonConstantChallenge
+⚠ [18399/18401] Replayed SidonConstantChallenge
+warning: SidonConstantChallenge.lean:184:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:189:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:216:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:221:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:226:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:233:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:264:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:270:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:277:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:284:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:289:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:315:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:320:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:333:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:337:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:342:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:347:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:374:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:381:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:411:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:443:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:469:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:475:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:480:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:505:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:511:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:518:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:523:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:546:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:552:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:582:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:587:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:595:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:602:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:609:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:641:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:647:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:652:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:658:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:687:8: declaration uses `sorry`
+warning: SidonConstantChallenge.lean:692:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, SidonConstant.theorem1, SidonConstant.theorem2, SidonConstant.hypercontractivity, SidonConstant.supNorm_tetrahedralPart_le, SidonConstant.multipliable_sinc_pi_div_prime, SidonConstant.kappa_bounds, SidonConstant.coeffSum_remainderPart_le, SidonConstant.card_not_tetrahedral, SidonConstant.formCoeffSum_tetrahedral_le, SidonConstant.sidonConst_le_explicit, SidonConstant.formula2, SidonConstant.sidonConst_two_sided, SidonConstant.exists_tendsto_zero_le_bohrRadius_div, SidonConstant.bohrRadius_ge_mul_sqrt, SidonConstant.exists_bohrRadius_eq_mul_sqrt, SidonConstant.polarization, SidonConstant.exists_polarCoeff_eq, SidonConstant.multiForm_single, SidonConstant.supNorm_le_formSupNorm, SidonConstant.coeffSum_eq_formCoeffSum, SidonConstant.coeffSum_eq_add, SidonConstant.polarCoeff_tetrahedralPart, BohnenblustHille.harris, BohnenblustHille.polarForm_diag, BohnenblustHille.polarForm_comp_perm, BohnenblustHille.exists_perm_comp_eq_iff, BohnenblustHille.wiener, BohnenblustHille.isLeast_sidonConst, SidonConstant.sidonConst_one, SidonConstant.log_pow_div_le_factorial, SidonConstant.sqrt_choose_le, SidonConstant.integral_averagingFun, SidonConstant.integral_averagingFun_pow, SidonConstant.norm_averagingFun_le, BohnenblustHille.sidonConst_le_sqrt_choose, BohnenblustHille.sidonConst_eq_unconditionalConst, BohnenblustHille.exists_rpow_le_pow_mul_sidonConst, BohnenblustHille.isGreatest_bohrRadius, BohnenblustHille.bohrRadius_one, BohnenblustHille.one_third_mul_sqrt_le_bohrRadius, BohnenblustHille.bohrRadius_le_two_mul_sqrt, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from SidonConstantChallenge
+Building SidonConstantSolution
+Build completed successfully (19187 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, SidonConstant.theorem1, SidonConstant.theorem2, SidonConstant.hypercontractivity, SidonConstant.supNorm_tetrahedralPart_le, SidonConstant.multipliable_sinc_pi_div_prime, SidonConstant.kappa_bounds, SidonConstant.coeffSum_remainderPart_le, SidonConstant.card_not_tetrahedral, SidonConstant.formCoeffSum_tetrahedral_le, SidonConstant.sidonConst_le_explicit, SidonConstant.formula2, SidonConstant.sidonConst_two_sided, SidonConstant.exists_tendsto_zero_le_bohrRadius_div, SidonConstant.bohrRadius_ge_mul_sqrt, SidonConstant.exists_bohrRadius_eq_mul_sqrt, SidonConstant.polarization, SidonConstant.exists_polarCoeff_eq, SidonConstant.multiForm_single, SidonConstant.supNorm_le_formSupNorm, SidonConstant.coeffSum_eq_formCoeffSum, SidonConstant.coeffSum_eq_add, SidonConstant.polarCoeff_tetrahedralPart, BohnenblustHille.harris, BohnenblustHille.polarForm_diag, BohnenblustHille.polarForm_comp_perm, BohnenblustHille.exists_perm_comp_eq_iff, BohnenblustHille.wiener, BohnenblustHille.isLeast_sidonConst, SidonConstant.sidonConst_one, SidonConstant.log_pow_div_le_factorial, SidonConstant.sqrt_choose_le, SidonConstant.integral_averagingFun, SidonConstant.integral_averagingFun_pow, SidonConstant.norm_averagingFun_le, BohnenblustHille.sidonConst_le_sqrt_choose, BohnenblustHille.sidonConst_eq_unconditionalConst, BohnenblustHille.exists_rpow_le_pow_mul_sidonConst, BohnenblustHille.isGreatest_bohrRadius, BohnenblustHille.bohrRadius_one, BohnenblustHille.one_third_mul_sqrt_le_bohrRadius, BohnenblustHille.bohrRadius_le_two_mul_sqrt, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from SidonConstantSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
