@@ -15,3 +15,6 @@ Let `A(m,n) = (n^{m-1}/(m-1)!)^{1/2}`.
 - `exists_unimodular_supNorm_le` is copied from `BohnenblustHille/RandomPolynomials.lean` (private there), with the conclusion `|||Q|||₁ = D`.
 - SIMPLIFICATION: in the optimality, the single estimate `D ≤ 280 n m S(m,n)²` (with `log(35m) ≤ 35m`) gives both lower bounds; the constant is `c = C + 68`, `C` that of Theorem 1.
 - In (2) the case `m = 1`, `n > 1`, is covered by Theorem 1; `sidonConst_one` is not needed.
+- Quality pass: new public lemmas `pow_self_div_factorial_le_exp_pow` (`m^m/m! ≤ e^m`), `pow_sub_one_div_factorial_eq`
+  (`n^{m-1}/(m-1)! = m (n^m/m!)/n`), `rpow_natCast_sub_one_div_two` and `sqrt_two_mul_exp_le_pow` (`(2me)^{1/2} ≤ (2e)^m`),
+  used in this file and in M8, M9.

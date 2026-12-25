@@ -13,7 +13,8 @@ public import SidonConstant.GammaTerms
 The constant `γ` of Theorem 2 of J. Ortega-Cerdà, M. Ounaïes and K. Seip, *The Sidon constant for
 homogeneous polynomials*, arXiv:0903.1455, can be taken larger than `0.2`: here `K_n ≥ 0.21 (log n /
 n)^{1/2}` for all `n ≥ 1` (`bohrRadius_ge_mul_sqrt`), and `0.21 ≤ b(n) ≤ 2` in `K_n = b(n) (log n /
-n)^{1/2}`.
+n)^{1/2}`. The proof splits according to the size of `log n` into the eight ranges of
+`GammaTerms.lean` and applies the criterion `le_bohrRadius_of_tsum_le`.
 -/
 
 open MvPolynomial
@@ -26,9 +27,12 @@ open BohnenblustHille hiding bohnenblustHille theorem1 corollary1 theorem2 formu
 namespace SidonConstant
 
 /-- `N ≤ n` if `x < log n` and `N ≤ 2.7182818283^x`. -/
-private lemma le_of_lt_log {n N x : ℕ} (hn : 1 ≤ n) (hN : (N : ℝ) ≤ 2.7182818283 ^ x)
+private lemma le_of_lt_log {n N x : ℕ} (hN : (N : ℝ) ≤ 2.7182818283 ^ x)
     (h : (x : ℝ) < Real.log n) : N ≤ n := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hn0 : (0 : ℝ) < n := by
+    refine Nat.cast_pos.2 (Nat.pos_of_ne_zero fun h0 ↦ ?_)
+    rw [h0, Nat.cast_zero, Real.log_zero] at h
+    exact h.not_ge (Nat.cast_nonneg x)
   have h1 : (N : ℝ) ≤ Real.exp x := by
     rw [← Real.exp_one_pow]
     exact hN.trans (pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le x)
@@ -37,22 +41,27 @@ private lemma le_of_lt_log {n N x : ℕ} (hn : 1 ≤ n) (hN : (N : ℝ) ≤ 2.71
 /-- `∑_{m ≥ 1} r^m S(m, n) ≤ 1/2` for `r = 0.21 (log n / n)^{1/2}` and `n ≥ 2`. -/
 private lemma goodRadius_mul_sqrt {n : ℕ} (hn : 2 ≤ n) :
     GoodRadius n (0.21 * √(Real.log n / n)) := by
-  have hn1 : 1 ≤ n := by omega
   rcases le_or_gt (Real.log n) 3 with h3 | h3
-  · exact range1 hn h3
+  · exact goodRadius_of_log_le_three hn h3
   rcases le_or_gt (Real.log n) 7 with h7 | h7
-  · exact range2 (le_of_lt_log (x := 3) hn1 (by norm_num) (by exact_mod_cast h3)) h7
+  · exact goodRadius_of_log_le_seven
+      (le_of_lt_log (x := 3) (by norm_num) (by exact_mod_cast h3)) h7
   rcases le_or_gt (Real.log n) 9 with h9 | h9
-  · exact range3 (le_of_lt_log (x := 7) hn1 (by norm_num) (by exact_mod_cast h7)) h9
+  · exact goodRadius_of_log_le_nine
+      (le_of_lt_log (x := 7) (by norm_num) (by exact_mod_cast h7)) h9
   rcases le_or_gt (Real.log n) 12 with h12 | h12
-  · exact range4 (le_of_lt_log (x := 9) hn1 (by norm_num) (by exact_mod_cast h9)) h12
+  · exact goodRadius_of_log_le_twelve
+      (le_of_lt_log (x := 9) (by norm_num) (by exact_mod_cast h9)) h12
   rcases le_or_gt (Real.log n) 16 with h16 | h16
-  · exact range5 (le_of_lt_log (x := 12) hn1 (by norm_num) (by exact_mod_cast h12)) h16
+  · exact goodRadius_of_log_le_sixteen
+      (le_of_lt_log (x := 12) (by norm_num) (by exact_mod_cast h12)) h16
   rcases le_or_gt (Real.log n) 24 with h24 | h24
-  · exact range6 (le_of_lt_log (x := 16) hn1 (by norm_num) (by exact_mod_cast h16)) h24
+  · exact goodRadius_of_log_le_twentyfour
+      (le_of_lt_log (x := 16) (by norm_num) (by exact_mod_cast h16)) h24
   rcases le_or_gt (Real.log n) 34 with h34 | h34
-  · exact range7 (le_of_lt_log (x := 24) hn1 (by norm_num) (by exact_mod_cast h24)) h34
-  exact rangeC hn1 h34.le
+  · exact goodRadius_of_log_le_thirtyfour
+      (le_of_lt_log (x := 24) (by norm_num) (by exact_mod_cast h24)) h34
+  exact goodRadius_of_thirtyfour_le_log h34.le
 
 /-- **The constant `γ` can be taken larger than `0.2`**: `K_n ≥ 0.21 (log n / n)^{1/2}` for all
 `n ≥ 1`. -/

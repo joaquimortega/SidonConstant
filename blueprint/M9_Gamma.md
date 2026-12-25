@@ -32,7 +32,8 @@ The helper lemmas are in `SidonConstant/GammaTerms.lean`; `Gamma.lean` only does
   (`term_le_of_chooseRatio` = (T), `term_le_of_explicit` = (E), `tail_le_geometric`, `first_term_le`) are rational inequalities
   checked by `norm_num`; `summable_and_tsum_le` adds head and geometric tail.
 * (T) uses `chooseRatio m x = ∏_{j<m} (1+j/x)/(1+j) = binom(x+m-1,m)/x^m`, decreasing in `x`.
-* The ranges A1–B4 are replaced by seven ranges. Each has `n ≥ N` and `L ≤ x`; `N ≤ e^{x'}`, `x'` the end of the previous range.
+* The ranges A1–B4 are replaced by seven ranges (`goodRadius_of_log_le_three`, …, `_thirtyfour`), with the common
+  pattern `goodRadius_of_head_le`. Each has `n ≥ N` and `L ≤ x`; `N ≤ e^{x'}`, `x'` the end of the previous range.
   The tail in (T) starts at `m = M`. The terms `2 ≤ m < M` are estimated by (E), and `t_1 = r ≤ (w/N)^{1/2}`.
 
 | range | `N` | `x` | `M` | total (bound used) |
@@ -45,6 +46,6 @@ The helper lemmas are in `SidonConstant/GammaTerms.lean`; `Gamma.lean` only does
 | 6 | 8886110 | 24 | 5 | `< 0.46` |
 | 7 | 26489122000 | 34 | 6 | `< 0.28` |
 
-* Range C (`rangeC`): as written, with `K = ⌊L/4⌋`. For `2 ≤ m ≤ K` each term is bounded by `1.08/L` (so their sum is `≤ 0.27`);
-  this needs `L³ ≤ 3.78 e^{0.286 L}` for `L ≥ 34` (`cube_le_exp`), proved from `e^y ≥ 1 + y` and `e > 2.7182818283` (`e^9 ≥ 8103`). The terms `m > K` are `≤ 0.693^m`,
+* Range C (`goodRadius_of_thirtyfour_le_log`): as written, with `K = ⌊L/4⌋`. For `2 ≤ m ≤ K` each term is bounded by `1.08/L` (so their sum is `≤ 0.27`);
+  this needs `L³ ≤ 3.78 e^{0.286 L}` for `L ≥ 34` (`cube_le_exp`), proved from `e^y ≥ 1 + y` and `e > 2.7182818283` (`e^9 ≥ 8103`). The terms `m > K` are `≤ 0.693^m` (`pow_mul_sidonConst_le_of_log_lt` of M8 with `θ = 1/4`),
   `m ≥ 9`. Only `L/n ≤ 0.002` is used of the size of `n`, and `t_1 ≤ 0.01`. Total `< 0.41`.

@@ -19,4 +19,11 @@ Let `L = log n`, `r = c (L/n)^{1/2}`, `D = binom(n+m-1, m)`.
 ## Implementation notes
 - SIMPLIFICATION: the exponential inequality `(eκ)^{2m} (θL/m)^m ≤ n` is proved from `y ≤ e^{y-1}` with `y = θL/m`: the exponent `m/θ + θL - m` is linear in `m` and is `≤ L` at `m = θL`.
 - The dominating sequence is `4 m q^m` instead of `4 m^{1/2} q^m` (summability lemma of Mathlib).
-- The case `m ≤ θL` uses `m ≤ log n` (as `θ ≤ 1`), and `(2me)^{1/2} ≤ 3 (eκ)^m`.
+- The case `m ≤ θL` uses `m ≤ log n` (as `θ ≤ 1`), and `(2me)^{1/2} ≤ (2e)^m ≤ (eκ)^m` since `κ ≥ 2`
+  (`sidonConst_le_four_mul`, then `pow_sub_one_div_factorial_le`).
+- `sqrt_choose_le` is deduced from `choose_le_exp_mul_div_pow` (M7).
+- The two ranges of `m` in `theorem2` are `sqrt_pow_mul_sidonConst_le_of_log_lt` and `sqrt_pow_mul_sidonConst_le_of_le`;
+  the domination for large `n` is `eventually_pow_mul_sidonConst_le`.
+- `pow_mul_sqrt_choose_le` is now the public `pow_mul_sidonConst_le_of_log_lt` (for `r^m S(m,n)`), used also in M9.
+- `div_natCast_pow_le_exp_sub` (`(x/m)^m ≤ e^{x-m}`) is used by `exp_pow_mul_div_pow_le` and in M9.
+- `summable_and_tsum_le` (head and geometric tail, sum `≤ 1/2`) moved here from `GammaTerms.lean`.

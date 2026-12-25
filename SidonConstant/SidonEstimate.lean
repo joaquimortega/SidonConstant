@@ -14,8 +14,9 @@ public import BohnenblustHille.RandomPolynomials
 
 **Theorem 1** of J. Ortega-Cerdà, M. Ounaïes and K. Seip, *The Sidon constant for homogeneous
 polynomials*, arXiv:0903.1455: `S(m, n) ≤ C^m (n^{m-1}/(m-1)!)^{1/2}` when `n > m² > 1`
-(`theorem1`), from Lemmas 2 and 3; the estimate (2); and the optimality of (1) and (3) up to a
-factor exponential in `m` (`sidonConst_two_sided`).
+(`theorem1`), from Lemmas 2 and 3; the estimate (2) (`formula2`); and the optimality of (1) and (3)
+up to a factor exponential in `m` (`sidonConst_two_sided`), by random polynomials.
+The file also has the elementary bounds of factorials and of `binom(n+m-1, m)` used later.
 -/
 
 open MvPolynomial
@@ -27,6 +28,41 @@ open scoped Nat
 @[expose] public noncomputable section
 
 namespace SidonConstant
+
+/-- `m^m / m! ≤ e^m`. -/
+theorem pow_self_div_factorial_le_exp_pow (m : ℕ) : (m : ℝ) ^ m / m ! ≤ Real.exp 1 ^ m := by
+  rw [Real.exp_one_pow]
+  exact Real.pow_div_factorial_le_exp (x := (m : ℝ)) (by positivity) m
+
+/-- `n^{m-1}/(m-1)! = m (n^m/m!)/n` for `m, n ≥ 1`. -/
+theorem pow_sub_one_div_factorial_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    (n : ℝ) ^ (m - 1) / (m - 1)! = m * ((n : ℝ) ^ m / m !) / n := by
+  have hn0 : (n : ℝ) ≠ 0 := by positivity
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  rw [Nat.add_sub_cancel, Nat.factorial_succ, pow_succ]
+  push_cast
+  field_simp
+
+/-- `n^{(m-1)/2} = (n^{m-1})^{1/2}` for `m ≥ 1`. -/
+theorem rpow_natCast_sub_one_div_two {m : ℕ} (hm : 1 ≤ m) (n : ℕ) :
+    (n : ℝ) ^ (((m : ℝ) - 1) / 2) = √((n : ℝ) ^ (m - 1)) := by
+  rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast_mul (by positivity), Nat.cast_sub hm, Nat.cast_one,
+    mul_one_div]
+
+/-- `(2me)^{1/2} ≤ (2e)^m`. -/
+theorem sqrt_two_mul_exp_le_pow (m : ℕ) : √(2 * m * Real.exp 1) ≤ (2 * Real.exp 1) ^ m := by
+  rcases m.eq_zero_or_pos with rfl | hm
+  · simp
+  rw [Real.sqrt_le_left (by positivity)]
+  have h2 : (2 : ℝ) * m ≤ 2 ^ m * 2 ^ m := by
+    have h3 : (m : ℝ) ≤ 2 ^ m := by exact_mod_cast Nat.lt_two_pow_self.le
+    have h4 : (2 : ℝ) ≤ 2 ^ m := by simpa using pow_le_pow_right₀ (one_le_two (α := ℝ)) hm
+    exact mul_le_mul h4 h3 (by positivity) (by positivity)
+  have h5 : Real.exp 1 ≤ Real.exp 1 ^ m * Real.exp 1 ^ m := by
+    rw [← pow_add]
+    exact le_self_pow₀ (Real.one_le_exp zero_le_one) (by omega)
+  calc 2 * (m : ℝ) * Real.exp 1 ≤ 2 ^ m * 2 ^ m * (Real.exp 1 ^ m * Real.exp 1 ^ m) := by gcongr
+    _ = _ := by rw [mul_pow]; ring
 
 /-- `S(1, n) = 1`: for `P = ∑ c_i z_i` take `z_i` with `c_i z_i = |c_i|`. (The vendored proof uses
 the Bohnenblust–Hille inequality.) -/
@@ -47,10 +83,7 @@ theorem sidonConst_one {n : ℕ} (hn : 1 ≤ n) : sidonConst 1 n = 1 := by
     have hd : α.degree = 1 := by
       have := hP (mem_support_iff.1 hα)
       rw [Finsupp.degree_eq_weight_one]; exact this
-    obtain ⟨i, rfl⟩ : ∃ i, α = Finsupp.single i 1 := by
-      have := (Finsupp.sum_eq_one_iff α).1 hd
-      obtain ⟨i, hi⟩ := this
-      exact ⟨i, hi⟩
+    obtain ⟨i, rfl⟩ := (Finsupp.sum_eq_one_iff α).1 hd
     have h0 : (‖P.coeff (Finsupp.single i 1)‖ : ℂ) ≠ 0 := by simpa using hα
     rw [Finsupp.support_single _ one_ne_zero, Finset.prod_singleton,
       Finsupp.single_eq_same, pow_one]
@@ -93,18 +126,7 @@ theorem theorem1 :
   gcongr
   rcases m.eq_zero_or_pos with rfl | hm
   · simp
-  have h1 : √(2 * m * Real.exp 1) ≤ (2 * Real.exp 1) ^ m := by
-    rw [Real.sqrt_le_left (by positivity)]
-    have h2 : (2 : ℝ) * m ≤ 2 ^ m * 2 ^ m := by
-      have h3 : (m : ℝ) ≤ 2 ^ m := by exact_mod_cast Nat.lt_two_pow_self.le
-      have h4 : (2 : ℝ) ≤ 2 ^ m := by simpa using pow_le_pow_right₀ (one_le_two (α := ℝ)) hm
-      exact mul_le_mul h4 h3 (by positivity) (by positivity)
-    have h5 : Real.exp 1 ≤ Real.exp 1 ^ m * Real.exp 1 ^ m := by
-      rw [← pow_add]
-      exact le_self_pow₀ (Real.one_le_exp zero_le_one) (by omega)
-    calc 2 * (m : ℝ) * Real.exp 1 ≤ 2 ^ m * 2 ^ m * (Real.exp 1 ^ m * Real.exp 1 ^ m) := by gcongr
-      _ = _ := by rw [mul_pow]; ring
-  linarith [pow_add_pow_le (by positivity : 0 ≤ Real.exp 1 * kappa)
+  linarith [sqrt_two_mul_exp_le_pow m, pow_add_pow_le (by positivity : 0 ≤ Real.exp 1 * kappa)
     (by positivity : 0 ≤ 2 * Real.exp 1) hm.ne']
 
 /-- The sharp form of the trivial estimate of the number of monomials:
@@ -112,16 +134,15 @@ theorem theorem1 :
 theorem choose_le_exp_mul_div_pow {m : ℕ} (n : ℕ) (hm : 1 ≤ m) :
     ((n + m - 1).choose m : ℝ) ≤ (Real.exp 1 * ((n : ℝ) + m) / m) ^ m := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
-  have h1 : (m : ℝ) ^ m / m ! ≤ Real.exp 1 ^ m := by
-    have := Real.pow_div_factorial_le_exp (x := (m : ℝ)) (by positivity) m
-    rwa [← Real.exp_one_pow] at this
   calc ((n + m - 1).choose m : ℝ) ≤ ((n : ℝ) + m) ^ m / m ! := by
         refine (Nat.choose_le_pow_div m (n + m - 1)).trans ?_
         gcongr
         exact_mod_cast (by omega : n + m - 1 ≤ n + m)
     _ = (((n : ℝ) + m) / m) ^ m * ((m : ℝ) ^ m / m !) := by
         rw [mul_div_assoc', ← mul_pow, div_mul_cancel₀ _ hm'.ne']
-    _ ≤ (((n : ℝ) + m) / m) ^ m * Real.exp 1 ^ m := by gcongr
+    _ ≤ (((n : ℝ) + m) / m) ^ m * Real.exp 1 ^ m := by
+        gcongr
+        exact pow_self_div_factorial_le_exp_pow m
     _ = _ := by rw [← mul_pow, div_mul_eq_mul_div, mul_comm]
 
 /-- The support and the coefficients of a sum of monomials with nonzero coefficients.
@@ -208,12 +229,7 @@ theorem formula2 :
   set C := C₁ + 8 * Real.exp 1
   refine ⟨C, by positivity, fun m n hm ↦ ?_⟩
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  have e : (n : ℝ) ^ ((((k + 1 : ℕ) : ℝ) - 1) / 2) = √((n : ℝ) ^ k) := by
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
-    congr 1
-    push_cast
-    ring
-  rw [e]
+  rw [rpow_natCast_sub_one_div_two hm, Nat.add_sub_cancel]
   rcases n.eq_zero_or_pos with rfl | hn
   · refine (sidonConst_le_sqrt_choose _ _).trans ?_
     rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, Real.sqrt_zero]
@@ -269,7 +285,7 @@ theorem sidonConst_two_sided :
   obtain ⟨C₁, hC₁, h1⟩ := theorem1
   set c := C₁ + 68
   refine ⟨c, by linarith, fun m n hm hn ↦ ?_⟩
-  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have : (0 : ℝ) < m := by exact_mod_cast hm
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hS0 := sidonConst_nonneg m n
@@ -287,13 +303,8 @@ theorem sidonConst_two_sided :
   · have h3 : (n : ℝ) ^ m / m ! ≤ ((n + m - 1).choose m : ℝ) := by
       have := Nat.pow_le_choose (α := ℝ) m (n + m - 1)
       rwa [show n + m - 1 + 1 - m = n by omega] at this
-    have h4 : (n : ℝ) ^ (m - 1) / (m - 1)! = m * ((n : ℝ) ^ m / m !) / n := by
-      obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-      rw [Nat.add_sub_cancel, Nat.factorial_succ, pow_succ]
-      push_cast
-      field_simp
     have h5 : (n : ℝ) ^ (m - 1) / (m - 1)! ≤ (17 * (m : ℝ) ^ 2 * sidonConst m n) ^ 2 := by
-      rw [h4, div_le_iff₀ hn0]
+      rw [pow_sub_one_div_factorial_eq hm hn, div_le_iff₀ hn0]
       calc (m : ℝ) * ((n : ℝ) ^ m / m !) ≤ m * (280 * n * m * sidonConst m n ^ 2) := by
             gcongr; exact h3.trans hD
         _ = 280 * (m : ℝ) ^ 2 * (n * sidonConst m n ^ 2) := by ring
