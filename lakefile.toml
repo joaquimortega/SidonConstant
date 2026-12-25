@@ -1,0 +1,36 @@
+name = "SidonConstant"
+version = "0.1.0"
+defaultTargets = ["SidonConstant"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Common library of complex analysis tools; Mathlib and Tau Ceti come through it, with its pins.
+[[require]]
+name = "AnalysisToolkit"
+git = "https://github.com/joaquimortega/AnalysisToolkit"
+rev = "v0.5.0"
+
+[[lean_lib]]
+name = "SidonConstant"
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 1500
+
+# Copied without changes from the formalization of MR2811605 (see VENDORED.md).
+[[lean_lib]]
+name = "BohnenblustHille"
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 1500
+
+# Self-contained statements file and its solution, checked by `lake comparator` (see comparator/).
+[[lean_lib]]
+name = "SidonConstantChallenge"
+
+[[lean_lib]]
+name = "SidonConstantSolution"
