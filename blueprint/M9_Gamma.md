@@ -23,3 +23,28 @@ In each row use that `L^{m/2} e^{-L/2}` decreases for `L ≥ m` and that `D/n^m`
 `2 ≤ m ≤ L/4` (then `m² < n`): `(2me)^{1/2} ≤ 0.11·6.01^m` for `m ≥ 2`, so `t_m² ≤ 1.24 m n^{-1} (1.593 L)^m/m! ≤ 1.24 m n^{-1} (1.593 e L/m)^m`. For `m ≤ L/4`, `(y/m)^m` increases for `m ≤ y/e`, `y/e = 1.593 L`; so `(1.593 e L/m)^m ≤ (4·1.593 e)^{L/4} = 17.33^{L/4} ≤ e^{0.7132 L}`. Each `t_m ≤ (1.24 (L/4) e^{-0.286 L})^{1/2}`, and there are at most `L/4` terms: the sum is `≤ (L/4)(0.31 L)^{1/2} e^{-0.143 L}`, which decreases for `L ≥ 34` and at `L = 34` is `8.5·3.25·0.0078 = 0.22`. Total `< 0.13 + 0.22 + 0.001 < 0.36`.
 
 **`exists_bohrRadius_eq_mul_sqrt`**: `b(n) = K_n/(log n/n)^{1/2}`, the previous result and `bohrRadius_le_two_mul_sqrt`.
+
+## Implementation notes
+The helper lemmas are in `SidonConstant/GammaTerms.lean`; `Gamma.lean` only does the case distinction on `L = log n`.
+`GoodRadius n r` is "`∑_{m≥1} r^m S(m,n)` converges and is `≤ 1/2`".
+
+* No square roots of `u` are used: everywhere `r²n ≤ w`, with `w = c²x = 441x/10⁴` if `L ≤ x`. The hypotheses of the lemmas
+  (`term_le_of_chooseRatio` = (T), `term_le_of_explicit` = (E), `tail_le_geometric`, `first_term_le`) are rational inequalities
+  checked by `norm_num`; `summable_and_tsum_le` adds head and geometric tail.
+* (T) uses `chooseRatio m x = ∏_{j<m} (1+j/x)/(1+j) = binom(x+m-1,m)/x^m`, decreasing in `x`.
+* The ranges A1–B4 are replaced by seven ranges. Each has `n ≥ N` and `L ≤ x`; `N ≤ e^{x'}`, `x'` the end of the previous range.
+  The tail in (T) starts at `m = M`. The terms `2 ≤ m < M` are estimated by (E), and `t_1 = r ≤ (w/N)^{1/2}`.
+
+| range | `N` | `x` | `M` | total (bound used) |
+|---|---|---|---|---|
+| 1 | 2 | 3 | 2 | `< 0.43` |
+| 2 | 20 | 7 | 2 | `< 0.47` |
+| 3 | 1096 | 9 | 2 | `< 0.47` |
+| 4 | 8103 | 12 | 3 | `< 0.49` |
+| 5 | 162754 | 16 | 3 | `< 0.49` |
+| 6 | 8886110 | 24 | 5 | `< 0.46` |
+| 7 | 26489122000 | 34 | 6 | `< 0.28` |
+
+* Range C (`rangeC`): as written, with `K = ⌊L/4⌋`. For `2 ≤ m ≤ K` each term is bounded by `1.08/L` (so their sum is `≤ 0.27`);
+  this needs `L³ ≤ 3.78 e^{0.286 L}` for `L ≥ 34` (`cube_le_exp`), proved from `e^y ≥ 1 + y` and `e > 2.7182818283` (`e^9 ≥ 8103`). The terms `m > K` are `≤ 0.693^m`,
+  `m ≥ 9`. Only `L/n ≤ 0.002` is used of the size of `n`, and `t_1 ≤ 0.01`. Total `< 0.41`.
