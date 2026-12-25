@@ -12,6 +12,6 @@ J. Ortega-Cerdà, M. Ounaïes, K. Seip, arXiv:0903.1455v1. The `.lean` files are
 | M6 | `TetrahedralSidon.lean` | Lemma 3 | M3, M5 |
 | M7 | `SidonEstimate.lean` | Theorem 1, (2), optimality | M4, M6 |
 | M8 | `BohrLower.lean` | Theorem 2, `b(n)` | M7 |
-| M9 | `Gamma.lean` | `γ > 0.2` | M7, M8 |
+| M9 | `Gamma.lean` | `γ > 0.2` | M2, M7 |
 
-**Rule.** The new proofs must not use `BohnenblustHille.bohnenblustHille`, `theorem1`, `corollary1`, `theorem2`, `exists_sidonConst_le_pow_mul`, `eventually_mul_sqrt_le_bohrRadius` nor `exists_tendsto_zero_le_bohrRadius_div` of the vendored files: they would make this paper trivial. Allowed: everything on `supNorm`, `polarForm`, `sidonConst`, the trivial estimate, `wiener`, `le_bohrRadius_of_tsum_le`, the random polynomials and the lower estimates.
+**Rule.** The new proofs must not use `BohnenblustHille.bohnenblustHille`, `theorem1`, `corollary1`, `theorem2`, `formula10`, `sidonConst_one`, `exists_sidonConst_le_pow_mul`, `eventually_mul_sqrt_le_bohrRadius`, `exists_tendsto_zero_le_bohrRadius_div` of the vendored files: they use the Bohnenblust–Hille inequality, which would make this paper trivial. Forbidden too, as patterns to copy, are the private lemmas of `BohrRadiusLower.lean` `sidonConst_le_mul_sqrt_choose_div`, `pow_mul_sidonConst_le_of_sq`, `pow_mul_sidonConst_le`, `pow_mul_sidonConst_le_of_two_le`, `tendsto_pow_mul_sidonConst_zero`. The files of M7–M9 open the namespace with `hiding` these names. `SidonConstant.sidonConst_one` has a direct proof. Allowed: everything on `supNorm`, `polarForm`, `sidonConst`, the trivial estimate, `wiener`, `le_bohrRadius_of_tsum_le`, the random polynomials and the lower estimates.

@@ -7,5 +7,5 @@
   "SidonConstant.polarization", "SidonConstant.exists_polarCoeff_eq", "SidonConstant.multiForm_single", "SidonConstant.supNorm_le_formSupNorm", "SidonConstant.coeffSum_eq_formCoeffSum",
   "SidonConstant.coeffSum_eq_add", "SidonConstant.polarCoeff_tetrahedralPart",
   "BohnenblustHille.harris", "BohnenblustHille.polarForm_diag", "BohnenblustHille.polarForm_comp_perm", "BohnenblustHille.exists_perm_comp_eq_iff",
-  "BohnenblustHille.wiener", "BohnenblustHille.isLeast_sidonConst", "BohnenblustHille.sidonConst_one", "BohnenblustHille.sidonConst_le_sqrt_choose", "BohnenblustHille.sidonConst_eq_unconditionalConst", "BohnenblustHille.exists_rpow_le_pow_mul_sidonConst",
+  "BohnenblustHille.wiener", "BohnenblustHille.isLeast_sidonConst", "SidonConstant.sidonConst_one", "SidonConstant.log_pow_div_le_factorial", "SidonConstant.sqrt_choose_le", "SidonConstant.integral_averagingFun", "SidonConstant.integral_averagingFun_pow", "SidonConstant.norm_averagingFun_le", "BohnenblustHille.sidonConst_le_sqrt_choose", "BohnenblustHille.sidonConst_eq_unconditionalConst", "BohnenblustHille.exists_rpow_le_pow_mul_sidonConst",
   "BohnenblustHille.isGreatest_bohrRadius", "BohnenblustHille.bohrRadius_one", "BohnenblustHille.one_third_mul_sqrt_le_bohrRadius", "BohnenblustHille.bohrRadius_le_two_mul_sqrt"]}

@@ -16,7 +16,10 @@ n)^{1/2}` for all `n ≥ 1` (`bohrRadius_ge_mul_sqrt`), and `0.21 ≤ b(n) ≤ 2
 n)^{1/2}`.
 -/
 
-open MvPolynomial BohnenblustHille
+open MvPolynomial
+open BohnenblustHille hiding bohnenblustHille theorem1 corollary1 theorem2 formula10 sidonConst_one
+  exists_sidonConst_le_pow_mul eventually_mul_sqrt_le_bohrRadius
+  exists_tendsto_zero_le_bohrRadius_div
 
 @[expose] public noncomputable section
 
@@ -32,6 +35,11 @@ theorem bohrRadius_ge_mul_sqrt {n : ℕ} (hn : 1 ≤ n) :
 theorem exists_bohrRadius_eq_mul_sqrt :
     ∃ b : ℕ → ℝ, ∀ n : ℕ, 1 < n →
       bohrRadius n = b n * √(Real.log n / n) ∧ 0.21 ≤ b n ∧ b n ≤ 2 := by
-  sorry
+  refine ⟨fun n ↦ bohrRadius n / √(Real.log n / n), fun n hn ↦ ?_⟩
+  have hn1 : (1 : ℝ) < n := by exact_mod_cast hn
+  have h : 0 < √(Real.log n / n) :=
+    Real.sqrt_pos.2 (div_pos (Real.log_pos hn1) (by linarith))
+  exact ⟨(div_mul_cancel₀ _ h.ne').symm, (le_div_iff₀ h).2 (bohrRadius_ge_mul_sqrt hn.le),
+    (div_le_iff₀ h).2 (bohrRadius_le_two_mul_sqrt hn)⟩
 
 end SidonConstant
