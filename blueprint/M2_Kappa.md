@@ -8,7 +8,7 @@ Notation: `s_p = sinc(π/p)`, `a = ζ(2) = π²/6`.
 5. **The value.** For `0 < t ≤ 1/2`, `t = 1/p`:
    - (a) `sinc(πt) ≥ 1 - a t² + (π⁴/120 - ε) t⁴`-type bound: `sinc x ≥ 1 - x²/6 + x⁴/120 - x⁶/5040`, `sinc x ≤ 1 - x²/6 + x⁴/120` for all real `x` (integrate `cos ≤ 1` repeatedly, or the Taylor bounds of Mathlib/Tau Ceti; search first).
    - (b) `(1 - t²)^a = exp(a log(1 - t²)) ≤ exp(-a t² - a t⁴/2) ≤ 1 - y + y²/2`, `y = a t² + a t⁴/2`. The coefficient of `t⁴` is `(a² - a)/2 = 0.530…`, less than `π⁴/120 = 0.811…`, so `(1 - t²)^a ≤ sinc(πt)` for `t ≤ 1/3`, say; only small `t` is needed.
-   - (c) in the other direction `sinc(πt) ≤ (1 - t²)^a (1 + 0.33 t⁴)` for small `t` (true value of the constant: `(ζ(2) - ζ(4))/2 = 0.281…`, plus `O(t²)`).
+   - (c) in the other direction `sinc(πt) ≤ (1 - t²)^a (1 + 0.33 t⁴)` for `t ≤ 1/17` (it is false for `t = 1/2`; the implemented proof is in logarithmic form, see the notes at the end) (true value of the constant: `(ζ(2) - ζ(4))/2 = 0.281…`, plus `O(t²)`).
    - (d) Euler's product (`riemannZeta_eulerProduct_tprod` or `_hasProd` at `s = 2`, and `riemannZeta_two`): `∏_p (1 - p⁻²) = 6/π²`.
    With `F` the set of the primes `≤ 13`, `Q = ∏_{p ∈ F} s_p`, `q = ∏_{p ∈ F} (1 - p⁻²)`, `W = ((6/π²)/q)^a = ∏_{p > 13} (1 - p⁻²)^a`:
    `Q W ≤ κ⁻¹ ≤ Q W exp(0.33 ∑_{p ≥ 17} p⁻⁴)`, and `∑_{p ≥ 17} p⁻⁴ ≤ ∑_{k ≥ 17} k⁻⁴ ≤ 1/(3·16³) < 8.2·10⁻⁵`, so the last factor is `< 1 + 2.8·10⁻⁵`.

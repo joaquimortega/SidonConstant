@@ -50,7 +50,7 @@ theorem polarCoeff_tetrahedralPart (P : MvPolynomial σ ℂ) :
 `∫ r = 1` and `∫ r^k = 0` for `k = 2, …, m`, then
 `T(P)(z) = ∫ P(z_1 r(t¹), …, z_n r(tⁿ)) dμ(t¹) ⋯ dμ(tⁿ)`. -/
 theorem eval_tetrahedralPart_eq_integral [Fintype σ] {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : Ω → ℂ} (hr : AEStronglyMeasurable r μ) {K : ℝ}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : Ω → ℂ} {K : ℝ}
     (hK : ∀ t, ‖r t‖ ≤ K) (h1 : ∫ t, r t ∂μ = 1) (h0 : ∀ k, 2 ≤ k → k ≤ m → ∫ t, r t ^ k ∂μ = 0)
     {P : MvPolynomial σ ℂ} (hP : P.IsHomogeneous m) (z : σ → ℂ) :
     eval z (tetrahedralPart P) =

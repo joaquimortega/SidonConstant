@@ -176,9 +176,8 @@ private theorem integral_eq_expect_signs {ι Ω : Type*} [Fintype ι] [Decidable
   rw [integral_indicator₀ (hEm δ), setIntegral_const, hEμ, smul_eq_mul, Fintype.card_fun,
     Fintype.card_units_int, one_div, inv_pow, Nat.cast_pow, Nat.cast_ofNat, inv_mul_eq_div]
 
-/-- **The logarithmic Sobolev inequality for two points**: for `a, b ≥ 0` and `s = (a² + b²)/2`,
-`(a² log a² + b² log b²)/2 - s log s ≤ (a - b)²/2`. -/
-theorem two_point_logSobolev {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+/-- The two-point inequality for nonnegative numbers. -/
+private lemma two_point_logSobolev_of_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (a ^ 2 * Real.log (a ^ 2) + b ^ 2 * Real.log (b ^ 2)) / 2 -
       (a ^ 2 + b ^ 2) / 2 * Real.log ((a ^ 2 + b ^ 2) / 2) ≤ (a - b) ^ 2 / 2 := by
   wlog hab : b ≤ a generalizing a b
@@ -270,6 +269,16 @@ theorem two_point_logSobolev {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   simp only [hD] at h
   linarith
 
+/-- **The logarithmic Sobolev inequality for two points**: for `s = (a² + b²)/2`,
+`(a² log a² + b² log b²)/2 - s log s ≤ (a - b)²/2`. -/
+theorem two_point_logSobolev (a b : ℝ) :
+    (a ^ 2 * Real.log (a ^ 2) + b ^ 2 * Real.log (b ^ 2)) / 2 -
+      (a ^ 2 + b ^ 2) / 2 * Real.log ((a ^ 2 + b ^ 2) / 2) ≤ (a - b) ^ 2 / 2 := by
+  have h := two_point_logSobolev_of_nonneg (abs_nonneg a) (abs_nonneg b)
+  simp only [sq_abs] at h
+  have h2 := sq_le_sq.2 (abs_abs_sub_abs_le_abs_sub a b)
+  linarith
+
 
 /-- **The logarithmic Sobolev inequality of Gross on the discrete cube** `{±1}^n` with the uniform
 probability: `𝔼 f² log f² - 𝔼 f² log 𝔼 f² ≤ (1/2) ∑_i 𝔼 |f(ε) - f(ε^{(i)})|²`, where `ε^{(i)}` is
@@ -286,7 +295,7 @@ theorem logSobolev_cube {n : ℕ} (f : (Fin n → ℤˣ) → ℝ) :
     set g2 := 𝔼 η, f2 η ^ 2 with hg2
     have hg10 : 0 ≤ g1 := Finset.expect_nonneg fun _ _ ↦ sq_nonneg _
     have hg20 : 0 ≤ g2 := Finset.expect_nonneg fun _ _ ↦ sq_nonneg _
-    have h2 := two_point_logSobolev (Real.sqrt_nonneg g1) (Real.sqrt_nonneg g2)
+    have h2 := two_point_logSobolev √g1 √g2
     rw [Real.sq_sqrt hg10, Real.sq_sqrt hg20] at h2
     have hcs : (√g1 - √g2) ^ 2 ≤ 𝔼 η, (f1 η - f2 η) ^ 2 := by
       have h : 𝔼 η, f1 η * f2 η ≤ √g1 * √g2 := by

@@ -6,7 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import SidonConstant.Tetrahedral
-public import BohnenblustHille.MainTheorem
 
 /-!
 # The remainder `R(P)`
