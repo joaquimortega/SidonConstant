@@ -15,3 +15,8 @@ Let `L = log n`, `r = c (L/n)^{1/2}`, `D = binom(n+m-1, m)`.
     with `x = m/(θL) ∈ (0, 1]`, `(1/θ)(m + θ m log(1/x)) = L(x + θ x log(1/x)) ≤ L`, because `x log(1/x) ≤ 1 - x` and `θ ≤ 1`. So `n^{-1}(eκ)^{2m}(θL/m)^m ≤ 1` and `r^m S(m,n) ≤ 4 m^{1/2} q^m`.
   - So for `n ≥ n₀` all the terms are bounded by the summable sequence `4 m^{1/2} q^m`, and each term tends to `0` for fixed `m` (`r^m S(m,n) ≤ r^m C^m n^{(m-1)/2} ≤ (cC)^m L^{m/2} n^{-1/2}` by `SidonConstant.formula2`, not by the vendored one). By dominated convergence for series (`tendsto_tsum_of_dominated_convergence`) the sum tends to `0`, so it is `≤ 1/2` for large `n`. The use of the dominated convergence is as in the vendored `eventually_mul_sqrt_le_bohrRadius`, but its lemmas are forbidden.
 - **`exists_tendsto_zero_le_bohrRadius_div`**: `ε n = min(0, K_n/(L/n)^{1/2} - 1/√…)`; the previous statement for every `c` gives `ε → 0`. (Proved by the referee rv2, as Theorem 2.)
+
+## Implementation notes
+- SIMPLIFICATION: the exponential inequality `(eκ)^{2m} (θL/m)^m ≤ n` is proved from `y ≤ e^{y-1}` with `y = θL/m`: the exponent `m/θ + θL - m` is linear in `m` and is `≤ L` at `m = θL`.
+- The dominating sequence is `4 m q^m` instead of `4 m^{1/2} q^m` (summability lemma of Mathlib).
+- The case `m ≤ θL` uses `m ≤ log n` (as `θ ≤ 1`), and `(2me)^{1/2} ≤ 3 (eκ)^m`.

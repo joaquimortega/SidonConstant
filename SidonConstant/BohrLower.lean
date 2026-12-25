@@ -157,11 +157,250 @@ theorem theorem2 :
   exact le_bohrRadius_of_tsum_le hn (by positivity) hs
     ((hs.tsum_le_tsum hb hg.summable).trans hg.tsum_eq.le)
 
+/-- The terms with `m > θ log n`: `r^m binom(n+m-1, m)^{1/2} ≤ q^m`. -/
+private lemma pow_mul_sqrt_choose_le {m n : ℕ} {c q θ : ℝ} (hm : 1 ≤ m) (hn : 1 ≤ n)
+    (hc : 0 ≤ c) (hq : 0 ≤ q) (hθ : 0 < θ) (hθm : θ * Real.log n < m)
+    (hq2 : c ^ 2 * Real.exp 1 * (1 / θ + Real.log n / n) ≤ q ^ 2) :
+    (c * √(Real.log n / n)) ^ m * √((n + m - 1).choose m) ≤ q ^ m := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have hL := Real.log_natCast_nonneg n
+  set L := Real.log n
+  set r := c * √(L / n) with hr
+  have hr2 : r ^ 2 = c ^ 2 * (L / n) := by rw [hr, mul_pow, Real.sq_sqrt (by positivity)]
+  refine (sq_le_sq₀ (by positivity) (by positivity)).1 ?_
+  rw [mul_pow, Real.sq_sqrt (by positivity), ← pow_mul, ← pow_mul, mul_comm m 2, pow_mul,
+    pow_mul]
+  refine (mul_le_mul_of_nonneg_left (choose_le_exp_mul_div_pow n hm) (by positivity)).trans ?_
+  rw [← mul_pow]
+  gcongr
+  refine le_trans ?_ hq2
+  have h1 : L / m ≤ 1 / θ := by
+    rw [div_le_div_iff₀ hm0 hθ]
+    linarith
+  calc r ^ 2 * (Real.exp 1 * ((n : ℝ) + m) / m) = c ^ 2 * Real.exp 1 * (L / m + L / n) := by
+        rw [hr2]
+        field_simp
+    _ ≤ _ := by gcongr
+
+/-- The exponential inequality for the terms with `m ≤ θ log n`, where `θ = 1/(2a)`:
+`(e^a)^{2m} (θ log n / m)^m ≤ n`. -/
+private lemma exp_pow_mul_div_pow_le {m n : ℕ} {a θ : ℝ} (hm : 1 ≤ m) (hn : 1 ≤ n)
+    (ha : 1 ≤ a) (hθ : θ = 1 / (2 * a)) (hθm : (m : ℝ) ≤ θ * Real.log n) :
+    Real.exp a ^ (2 * m) * (θ * Real.log n / m) ^ m ≤ n := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hθ0 : 0 < θ := by rw [hθ]; positivity
+  have := Real.log_natCast_nonneg n
+  set y := θ * Real.log n / m with hy
+  have hy0 : 0 ≤ y := by positivity
+  have h1 : y ^ m ≤ Real.exp (θ * Real.log n - m) := by
+    have h2 : y ≤ Real.exp (y - 1) := by
+      have := Real.add_one_le_exp (y - 1)
+      linarith
+    refine (pow_le_pow_left₀ hy0 h2 m).trans_eq ?_
+    rw [← Real.exp_natCast_mul]
+    congr 1
+    rw [hy]
+    field_simp
+  refine (mul_le_mul_of_nonneg_left h1 (by positivity)).trans ?_
+  rw [← Real.exp_natCast_mul, ← Real.exp_add]
+  refine (Real.exp_le_exp.2 ?_).trans_eq (Real.exp_log hn0)
+  have h3 : θ * (2 * a) = 1 := by rw [hθ]; field_simp
+  have h4 := mul_le_mul_of_nonneg_right hθm (show 0 ≤ 2 * a - 1 by linarith)
+  have h5 : θ * Real.log n * (2 * a) = Real.log n := by
+    rw [mul_right_comm, h3, one_mul]
+  push_cast
+  linear_combination h4 + h5
+
+/-- The terms with `m ≤ θ log n`: `r^m S(m, n) ≤ 4 m q^m`. -/
+private lemma pow_mul_sidonConst_le_of_le_log {m n : ℕ} {c q θ : ℝ} (hm : 1 ≤ m) (hn : 1 ≤ n)
+    (hc : 0 ≤ c) (hq : 0 ≤ q) (hθ : θ = 1 / (2 * (1 + Real.log kappa)))
+    (hθm : (m : ℝ) ≤ θ * Real.log n) (hq2 : c ^ 2 * Real.exp 1 / θ ≤ q ^ 2) :
+    (c * √(Real.log n / n)) ^ m * sidonConst m n ≤ 4 * m * q ^ m := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hk := one_le_kappa
+  have hlk := Real.log_nonneg hk
+  have hθ0 : 0 < θ := by rw [hθ]; positivity
+  have hθ1 : θ ≤ 1 := by
+    rw [hθ, div_le_one (by positivity)]
+    linarith
+  have hL := Real.log_natCast_nonneg n
+  have hmL : (m : ℝ) ≤ Real.log n := hθm.trans (mul_le_of_le_one_left hL hθ1)
+  have := Real.one_le_exp (zero_le_one (α := ℝ))
+  set K := Real.exp 1 * kappa with hK
+  have hKa : K = Real.exp (1 + Real.log kappa) := by
+    rw [Real.exp_add, Real.exp_log (by positivity)]
+  have hK1 : Real.exp 1 ≤ K := le_mul_of_one_le_right (by positivity) hk
+  set L := Real.log n with hLdef
+  set r := c * √(L / n) with hr
+  have hr0 : 0 ≤ r := by positivity
+  have hr2 : r ^ 2 = c ^ 2 * (L / n) := by rw [hr, mul_pow, Real.sq_sqrt (by positivity)]
+  set A := (n : ℝ) ^ (m - 1) / (m - 1)! with hA
+  have hA0 : 0 ≤ A := by positivity
+  have : 0 < K := by positivity
+  clear_value r K A
+  have h1 : sidonConst m n ≤ 4 * K ^ m * √A := by
+    refine (sidonConst_le_explicit (sq_lt_of_le_log hn hmL)).trans ?_
+    rw [← hK, ← hA]
+    gcongr
+    have h2 : √(2 * m * Real.exp 1) ≤ 3 * K ^ m := by
+      refine (Real.sqrt_le_left (by positivity)).2 ?_
+      have h3 : 2 * (m : ℝ) ≤ Real.exp 1 ^ (2 * m) := by
+        have := Real.add_one_le_exp ((2 * m : ℕ) : ℝ)
+        rw [← Real.exp_one_pow] at this
+        push_cast at this
+        linarith
+      have h4 : Real.exp 1 ≤ 9 := by linarith [Real.exp_one_lt_d9]
+      calc 2 * (m : ℝ) * Real.exp 1 ≤ K ^ (2 * m) * 9 := by
+            gcongr
+            exact h3.trans (by gcongr)
+        _ = _ := by rw [mul_comm 2 m, pow_mul]; ring
+    linarith
+  have h5 : A ≤ m * (n : ℝ) ^ m * Real.exp 1 ^ m / (n * (m : ℝ) ^ m) := by
+    have h6 : (m : ℝ) ^ m / m ! ≤ Real.exp 1 ^ m := by
+      have := Real.pow_div_factorial_le_exp (x := (m : ℝ)) (by positivity) m
+      rwa [← Real.exp_one_pow] at this
+    have h7 : A = m * (n : ℝ) ^ m / (n * (m : ℝ) ^ m) * ((m : ℝ) ^ m / m !) := by
+      obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+      rw [hA, Nat.add_sub_cancel, Nat.factorial_succ, pow_succ (n : ℝ)]
+      push_cast
+      field_simp
+    rw [h7, mul_div_right_comm _ (Real.exp 1 ^ m)]
+    gcongr
+  have h8 := exp_pow_mul_div_pow_le hm hn (by linarith) hθ hθm
+  rw [← hKa, ← hLdef] at h8
+  have h9 : (r ^ m * (4 * K ^ m * √A)) ^ 2 ≤ (4 * m * q ^ m) ^ 2 := by
+    have hrm : (r ^ m) ^ 2 = (c ^ 2 * (L / n)) ^ m := by
+      rw [← pow_mul, mul_comm m 2, pow_mul, hr2]
+    have e : (c ^ 2 * (L / n)) ^ m * ((n : ℝ) ^ m * Real.exp 1 ^ m / (m : ℝ) ^ m) =
+        (c ^ 2 * Real.exp 1 / θ) ^ m * (θ * L / m) ^ m := by
+      rw [← mul_pow (n : ℝ), ← div_pow, ← mul_pow, ← mul_pow]
+      congr 1
+      field_simp
+    calc (r ^ m * (4 * K ^ m * √A)) ^ 2 = 16 * ((r ^ m) ^ 2 * K ^ (2 * m) * A) := by
+          rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt hA0, mul_comm 2 m, pow_mul K]
+          ring
+      _ ≤ 16 * ((c ^ 2 * (L / n)) ^ m * K ^ (2 * m) *
+            (m * (n : ℝ) ^ m * Real.exp 1 ^ m / (n * (m : ℝ) ^ m))) := by
+          rw [hrm]
+          gcongr
+      _ = 16 * m / n * (((c ^ 2 * (L / n)) ^ m *
+            ((n : ℝ) ^ m * Real.exp 1 ^ m / (m : ℝ) ^ m)) * K ^ (2 * m)) := by
+          field_simp
+      _ = 16 * m / n * ((c ^ 2 * Real.exp 1 / θ) ^ m * (K ^ (2 * m) * (θ * L / m) ^ m)) := by
+          rw [e]
+          ring
+      _ ≤ 16 * m / n * ((q ^ 2) ^ m * n) := by gcongr
+      _ = 16 * m * (q ^ m) ^ 2 := by
+          rw [← pow_mul, ← pow_mul, mul_comm m 2]
+          field_simp
+      _ ≤ 16 * m ^ 2 * (q ^ m) ^ 2 := by
+          gcongr
+          exact le_self_pow₀ hm1 two_ne_zero
+      _ = _ := by ring
+  refine (mul_le_mul_of_nonneg_left h1 (by positivity)).trans ?_
+  exact (sq_le_sq₀ (by positivity) (by positivity)).1 h9
+
+/-- Each term of `∑ r^m S(m, n)`, `r = c (log n / n)^{1/2}`, tends to `0` as `n → ∞`. -/
+private lemma tendsto_pow_mul_sidonConst {m : ℕ} {c : ℝ} (hm : 1 ≤ m) (hc : 0 ≤ c) :
+    Tendsto (fun n : ℕ ↦ (c * √(Real.log n / n)) ^ m * sidonConst m n) atTop (𝓝 0) := by
+  obtain ⟨C, _, h⟩ := SidonConstant.formula2
+  have h1 : Tendsto (fun n : ℕ ↦ (c * C) ^ m * √(Real.log n ^ m / n)) atTop (𝓝 0) := by
+    have h2 : Tendsto (fun n : ℕ ↦ Real.log n ^ m / n) atTop (𝓝 0) := by
+      have := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 m one_ne_zero).comp
+        (tendsto_natCast_atTop_atTop (R := ℝ))
+      simpa [Function.comp_def] using this
+    simpa using h2.sqrt.const_mul ((c * C) ^ m)
+  refine squeeze_zero' (.of_forall fun n ↦ mul_nonneg (by positivity) (sidonConst_nonneg _ _))
+    ?_ h1
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have := Real.log_natCast_nonneg n
+  have e : √(Real.log n / n) ^ m * (n : ℝ) ^ (((m : ℝ) - 1) / 2) = √(Real.log n ^ m / n) := by
+    have h3 : (n : ℝ) ^ (((m : ℝ) - 1) / 2) = √((n : ℝ) ^ (m - 1)) := by
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
+        Nat.cast_sub hm]
+      congr 1
+      push_cast
+      ring
+    have h4 : √(Real.log n / n) ^ m = √((Real.log n / n) ^ m) := by
+      rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_mul_natCast (by positivity),
+        ← Real.rpow_natCast_mul (by positivity), mul_comm]
+    rw [h3, h4, ← Real.sqrt_mul (by positivity)]
+    congr 1
+    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+    rw [Nat.add_sub_cancel, div_pow, pow_succ (n : ℝ)]
+    field_simp
+  calc (c * √(Real.log n / n)) ^ m * sidonConst m n
+      ≤ (c * √(Real.log n / n)) ^ m * (C ^ m * (n : ℝ) ^ (((m : ℝ) - 1) / 2)) := by
+        gcongr
+        exact h m n hm
+    _ = (c * C) ^ m * (√(Real.log n / n) ^ m * (n : ℝ) ^ (((m : ℝ) - 1) / 2)) := by
+        rw [mul_pow, mul_pow]
+        ring
+    _ = _ := by rw [e]
+
 /-- For every `c < (2e(1 + log κ))^{-1/2}`, `K_n ≥ c (log n / n)^{1/2}` if `n` is large enough. -/
 theorem eventually_mul_sqrt_le_bohrRadius {c : ℝ}
     (hc : c < 1 / √(2 * Real.exp 1 * (1 + Real.log kappa))) :
     ∀ᶠ n : ℕ in atTop, c * √(Real.log n / n) ≤ bohrRadius n := by
-  sorry
+  rcases le_or_gt c 0 with hc0 | hc0
+  · filter_upwards [eventually_ge_atTop 1] with n hn
+    exact (mul_nonpos_of_nonpos_of_nonneg hc0 (Real.sqrt_nonneg _)).trans
+      (isGreatest_bohrRadius hn).1.1.le
+  have hk := one_le_kappa
+  have hlk := Real.log_nonneg hk
+  have := Real.exp_pos 1
+  set θ := 1 / (2 * (1 + Real.log kappa)) with hθ
+  have hθ0 : 0 < θ := by positivity
+  have hc1 : c ^ 2 * Real.exp 1 / θ < 1 := by
+    have h1 := pow_lt_pow_left₀ hc hc0.le two_ne_zero
+    rw [div_pow, one_pow, Real.sq_sqrt (by positivity), lt_div_iff₀ (by positivity)] at h1
+    have e : c ^ 2 * Real.exp 1 / θ = c ^ 2 * (2 * Real.exp 1 * (1 + Real.log kappa)) := by
+      rw [hθ]
+      field_simp
+    rwa [e]
+  set B := c ^ 2 * Real.exp 1 / θ with hB
+  set q := √((B + 1) / 2) with hq
+  have hq0 : 0 ≤ q := Real.sqrt_nonneg _
+  have hq2 : q ^ 2 = (B + 1) / 2 := Real.sq_sqrt (by positivity)
+  have hq1 : q < 1 := by
+    rw [hq, Real.sqrt_lt' one_pos]
+    linarith
+  have hlarge : ∀ᶠ n : ℕ in atTop,
+      c ^ 2 * Real.exp 1 * (1 / θ + Real.log n / n) ≤ q ^ 2 := by
+    have h1 : Tendsto (fun n : ℕ ↦ Real.log n / n) atTop (𝓝 0) := by
+      have := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp
+        (tendsto_natCast_atTop_atTop (R := ℝ))
+      simpa [Function.comp_def] using this
+    have h2 := (h1.const_add (1 / θ)).const_mul (c ^ 2 * Real.exp 1)
+    have e : c ^ 2 * Real.exp 1 * (1 / θ + 0) = B := by rw [hB]; ring
+    rw [e] at h2
+    exact h2.eventually_le_const (by rw [hq2]; linarith)
+  have hbound : ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,
+      ‖(c * √(Real.log n / n)) ^ (k + 1) * sidonConst (k + 1) n‖ ≤
+        4 * ((k + 1 : ℕ) : ℝ) * q ^ (k + 1) := by
+    filter_upwards [hlarge, eventually_ge_atTop 1] with n hn hn1 k
+    rw [Real.norm_of_nonneg (mul_nonneg (by positivity) (sidonConst_nonneg _ _))]
+    rcases lt_or_ge (θ * Real.log n) ((k + 1 : ℕ) : ℝ) with h | h
+    · have h1 := pow_mul_sqrt_choose_le (m := k + 1) (by omega) hn1 hc0.le hq0 hθ0 h hn
+      refine (mul_le_mul_of_nonneg_left (sidonConst_le_sqrt_choose _ _)
+        (by positivity)).trans (h1.trans (le_mul_of_one_le_left (by positivity) ?_))
+      have : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
+      linarith
+    · exact pow_mul_sidonConst_le_of_le_log (by omega) hn1 hc0.le hq0 hθ h (by linarith)
+  have hsum : Summable fun k : ℕ ↦ 4 * ((k + 1 : ℕ) : ℝ) * q ^ (k + 1) := by
+    have h1 := summable_pow_mul_geometric_of_norm_lt_one (R := ℝ) 1
+      (r := q) (by rwa [Real.norm_of_nonneg hq0])
+    have h2 := ((summable_nat_add_iff 1).2 h1).mul_left 4
+    refine h2.congr fun k ↦ ?_
+    rw [pow_one, mul_assoc]
+  have htend := tendsto_tsum_of_dominated_convergence (g := fun _ : ℕ ↦ (0 : ℝ)) hsum
+    (fun k ↦ tendsto_pow_mul_sidonConst (m := k + 1) (by omega) hc0.le) hbound
+  rw [tsum_zero] at htend
+  filter_upwards [htend.eventually_le_const (show (0 : ℝ) < 1 / 2 by norm_num), hbound,
+    eventually_gt_atTop 1] with n hn hb hn1
+  have hL : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast hn1)
+  exact le_bohrRadius_of_tsum_le hn1.le (by positivity) (hsum.of_norm_bounded hb) hn
 
 /-- **The asymptotic estimate of Section 5**: `b(n) ≥ (2e(1 + log κ))^{-1/2} + o(1)` for
 `b(n) = K_n / (log n / n)^{1/2}`. -/

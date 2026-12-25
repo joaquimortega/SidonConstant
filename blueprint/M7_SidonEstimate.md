@@ -9,3 +9,9 @@ Let `A(m,n) = (n^{m-1}/(m-1)!)^{1/2}`.
   - If `n ≤ m²`: `D^{1/2} ≤ 2(2m² log(35m))^{1/2} S(m,n) ≤ c^m S(m,n)`.
   - Upper estimates: Theorem 1 (`m ≥ 2`), `S(1,n) = 1 = A(1,n)`, and `sidonConst_le_sqrt_choose`.
   The paper says "a factor less than `c^m` with `c < 1`"; it must be `c > 1`. For `n ≤ m²` the estimate (1) is false in general (`n = 2`: `S(m,2) ≥ 1` and `A(m,2) → 0` faster than any exponential).
+
+## Implementation notes
+- `choose_le_exp_mul_div_pow` (public): `binom(n+m-1, m) ≤ (e(n+m)/m)^m`; used for (2) and in M8.
+- `exists_unimodular_supNorm_le` is copied from `BohnenblustHille/RandomPolynomials.lean` (private there), with the conclusion `|||Q|||₁ = D`.
+- SIMPLIFICATION: in the optimality, the single estimate `D ≤ 280 n m S(m,n)²` (with `log(35m) ≤ 35m`) gives both lower bounds; the constant is `c = C + 68`, `C` that of Theorem 1.
+- In (2) the case `m = 1`, `n > 1`, is covered by Theorem 1; `sidonConst_one` is not needed.
