@@ -321,51 +321,34 @@ theorem polarCoeff_tetrahedralPart (P : MvPolynomial σ ℂ) :
     polarCoeff (m := m) (tetrahedralPart P) = formTetrahedral (polarCoeff P) := by
   sorry
 
+/-- The function `r_m` on the cube `Q = [0, 1]^{ϖ(m)}`, whose coordinates are indexed by the primes
+`p ≤ m`: `r_m(t) = c_m exp(2πi ∑ t_p / p)`, `c_m = ∏ ((p / (2πi)) (e^{2πi/p} - 1))⁻¹`. -/
+def averagingFun (m : ℕ) (t : {p : Fin (m + 1) // (p : ℕ).Prime} → unitInterval) : ℂ :=
+  (∏ p : {p : Fin (m + 1) // (p : ℕ).Prime},
+    ((p.val : ℕ) / (2 * Real.pi * Complex.I) *
+      (Complex.exp (2 * Real.pi * Complex.I / (p.val : ℕ)) - 1))⁻¹) *
+  Complex.exp (2 * Real.pi * Complex.I * ∑ p, ((t p : ℝ) : ℂ) / (p.val : ℕ))
+
+/-- Property (i): `∫_Q r_m = 1`. -/
+theorem integral_averagingFun (m : ℕ) : ∫ t, averagingFun m t = 1 := by
+  sorry
+
+/-- Property (ii): `∫_Q r_m^k = 0` for `k = 2, …, m`. -/
+theorem integral_averagingFun_pow {k : ℕ} (hk : 2 ≤ k) (hkm : k ≤ m) :
+    ∫ t, averagingFun m t ^ k = 0 := by
+  sorry
+
+/-- Property (iii): `|r_m(t)| ≤ κ`. -/
+theorem norm_averagingFun_le (m : ℕ) (t : {p : Fin (m + 1) // (p : ℕ).Prime} → unitInterval) :
+    ‖averagingFun m t‖ ≤ kappa := by
+  sorry
+
 /-- **Lemma 1.** `‖T(P)‖_∞ ≤ κ^m ‖P‖_∞` for every `m`-homogeneous polynomial `P`. -/
 theorem supNorm_tetrahedralPart_le [Finite σ] {P : MvPolynomial σ ℂ} (hP : P.IsHomogeneous m) :
     supNorm (tetrahedralPart P) ≤ kappa ^ m * supNorm P := by
   sorry
 
 end SidonConstant
-
-end
-
-end
-
-run_cmd do
-  let source := `BohnenblustHille.MainTheorem
-  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
-  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
-
-section
-
-open MvPolynomial
-
-@[expose] public noncomputable section
-
-namespace BohnenblustHille
-
-/-- The infimum in the definition of `S(m, n)` is attained: `|||P|||₁ ≤ S(m, n) ‖P‖_∞`. -/
-theorem isLeast_sidonConst (m n : ℕ) :
-    IsLeast {C : ℝ | 0 ≤ C ∧ ∀ P : MvPolynomial (Fin n) ℂ, P.IsHomogeneous m →
-      coeffSum P ≤ C * supNorm P} (sidonConst m n) := by
-  sorry
-
-/-- `S(1, n) = 1`. -/
-theorem sidonConst_one {n : ℕ} (hn : 1 ≤ n) : sidonConst 1 n = 1 := by
-  sorry
-
-/-- Inequality (8), the trivial estimate `S(m, n) ≤ binom(n+m-1, m)^{1/2}`. -/
-theorem sidonConst_le_sqrt_choose (m n : ℕ) : sidonConst m n ≤ √((n + m - 1).choose m) := by
-  sorry
-
-/-- The Sidon constant `S(m, n)` is the unconditional basis constant of the monomials of degree `m`
-in `H^∞(𝔻ⁿ)`. -/
-theorem sidonConst_eq_unconditionalConst {n : ℕ} (hn : 1 ≤ n) (m : ℕ) :
-    sidonConst m n = unconditionalConst m n := by
-  sorry
-
-end BohnenblustHille
 
 end
 
@@ -448,6 +431,8 @@ section
 
 open MvPolynomial BohnenblustHille
 
+open scoped BigOperators
+
 @[expose] public noncomputable section
 
 namespace SidonConstant
@@ -462,6 +447,41 @@ theorem formCoeffSum_tetrahedral_le {m n : ℕ} {P : MvPolynomial (Fin n) ℂ}
   sorry
 
 end SidonConstant
+
+end
+
+end
+
+run_cmd do
+  let source := `BohnenblustHille.MainTheorem
+  Lean.modifyEnv fun env ↦ (Lean.Meta.auxLemmasExt.setState env {}).setMainModule source
+  modify fun s ↦ { s with auxDeclNGen := .ofPrefix (Lean.mkPrivateName s.env .anonymous) }
+
+section
+
+open MvPolynomial
+
+@[expose] public noncomputable section
+
+namespace BohnenblustHille
+
+/-- The infimum in the definition of `S(m, n)` is attained: `|||P|||₁ ≤ S(m, n) ‖P‖_∞`. -/
+theorem isLeast_sidonConst (m n : ℕ) :
+    IsLeast {C : ℝ | 0 ≤ C ∧ ∀ P : MvPolynomial (Fin n) ℂ, P.IsHomogeneous m →
+      coeffSum P ≤ C * supNorm P} (sidonConst m n) := by
+  sorry
+
+/-- Inequality (8), the trivial estimate `S(m, n) ≤ binom(n+m-1, m)^{1/2}`. -/
+theorem sidonConst_le_sqrt_choose (m n : ℕ) : sidonConst m n ≤ √((n + m - 1).choose m) := by
+  sorry
+
+/-- The Sidon constant `S(m, n)` is the unconditional basis constant of the monomials of degree `m`
+in `H^∞(𝔻ⁿ)`. -/
+theorem sidonConst_eq_unconditionalConst {n : ℕ} (hn : 1 ≤ n) (m : ℕ) :
+    sidonConst m n = unconditionalConst m n := by
+  sorry
+
+end BohnenblustHille
 
 end
 
@@ -547,7 +567,9 @@ run_cmd do
 
 section
 
-open MvPolynomial BohnenblustHille
+open MvPolynomial
+
+open BohnenblustHille
 
 open scoped Nat
 
@@ -555,17 +577,23 @@ open scoped Nat
 
 namespace SidonConstant
 
+/-- `S(1, n) = 1`: for `P = ∑ c_i z_i` take `z_i` with `c_i z_i = |c_i|`. (The vendored proof uses
+the Bohnenblust–Hille inequality.) -/
+theorem sidonConst_one {n : ℕ} (hn : 1 ≤ n) : sidonConst 1 n = 1 := by
+  sorry
+
 /-- The estimate that Lemmas 2 and 3 give:
-`S(m, n) ≤ ((eκ)^m + (2me)^{1/2}) (n^{m-1}/(m-1)!)^{1/2}` for `n > m² > 1`. -/
-theorem sidonConst_le_explicit {m n : ℕ} (hm : 1 < m) (hn : m ^ 2 < n) :
+`S(m, n) ≤ ((eκ)^m + (2me)^{1/2}) (n^{m-1}/(m-1)!)^{1/2}` for `n > m²`. -/
+theorem sidonConst_le_explicit {m n : ℕ} (hn : m ^ 2 < n) :
     sidonConst m n ≤ ((Real.exp 1 * kappa) ^ m + √(2 * m * Real.exp 1)) *
       √((n : ℝ) ^ (m - 1) / (m - 1)!) := by
   sorry
 
 /-- **Theorem 1.** There is an absolute constant `C` such that
-`S(m, n) ≤ C^m (n^{m-1}/(m-1)!)^{1/2}` when `n > m² > 1`. -/
+`S(m, n) ≤ C^m (n^{m-1}/(m-1)!)^{1/2}` when `n > m²` (the paper supposes also `m > 1`, which is not
+needed). -/
 theorem theorem1 :
-    ∃ C : ℝ, 0 < C ∧ ∀ m n : ℕ, 1 < m → m ^ 2 < n →
+    ∃ C : ℝ, 0 < C ∧ ∀ m n : ℕ, m ^ 2 < n →
       sidonConst m n ≤ C ^ m * √((n : ℝ) ^ (m - 1) / (m - 1)!) := by
   sorry
 
@@ -599,13 +627,26 @@ run_cmd do
 
 section
 
-open MvPolynomial BohnenblustHille Filter Topology
+open MvPolynomial Filter Topology
+
+open BohnenblustHille
 
 open scoped Nat
 
 @[expose] public noncomputable section
 
 namespace SidonConstant
+
+/-- `(log n)^m / n ≤ m!`. -/
+theorem log_pow_div_le_factorial (n m : ℕ) :
+    Real.log n ^ m / n ≤ m ! := by
+  sorry
+
+/-- The estimate of the trivial bound that leads to (10):
+`binom(n+m-1, m)^{1/2} ≤ (2e)^m max(1, n/m)^{m/2}`. -/
+theorem sqrt_choose_le (m n : ℕ) :
+    √((n + m - 1).choose m) ≤ (2 * Real.exp 1) ^ m * √(max 1 ((n : ℝ) / m)) ^ m := by
+  sorry
 
 /-- **Theorem 2.** `K_n ≥ γ (log n / n)^{1/2}` for an absolute constant `γ > 0`. -/
 theorem theorem2 :
@@ -633,7 +674,9 @@ run_cmd do
 
 section
 
-open MvPolynomial BohnenblustHille
+open MvPolynomial
+
+open BohnenblustHille
 
 @[expose] public noncomputable section
 

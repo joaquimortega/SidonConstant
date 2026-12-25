@@ -168,14 +168,18 @@ def only_copied(part, copied, lib):
     of its libraries that are not copied (the sources use them in proofs); drop the command if none is left."""
     def lost(name, space=""):
         full = {f"{space}.{name}".lstrip("."), name}
+        if space and f"{space}.{name}" in lib:  # the namespace says which one, if others have the same last name
+            return f"{space}.{name}" not in copied
         found = {x for x in lib for y in full if x == y or x.endswith("." + y)}
         return bool(found) and not found & copied
 
     def names(m):
         space = m["space"] or ""
         left = [n for n in m["names"].split() if not lost(n, space)]
+        if not left and m["before"].endswith(" hiding "):  # nothing to hide: the namespace is still opened
+            return m["before"][:-len(" hiding ")] + m["after"]
         return "" if not left else m["before"] + " ".join(left) + m["after"]
-    part = re.sub(r"^(?P<before>open (?P<space>[\w.]+) (?:\(|hiding ))(?P<names>[^)\n]*)(?P<after>\)?(?: in)?\n)", names, part, flags=re.M)
+    part = re.sub(r"^(?P<before>open (?P<space>[\w.]+) (?:\(|hiding ))(?P<names>[^)\n]*(?:\n  [^)\n]*)*?)(?P<after>\)?(?: in)?\n(?!  ))", names, part, flags=re.M)
     # A local notation for something that is not copied: nothing uses it.
     part = re.sub(rf"^(?:/--(?:(?!-/)[\s\S])*-/\n)?{LOCAL}[^\n]*=>(?P<rhs>[^\n]*(?:\n  [^\n]*)*)\n",
                   lambda m: "" if any(lost(n) for n in re.findall(r"[^\W\d][\w.']*", m["rhs"])) else m[0], part, flags=re.M)
