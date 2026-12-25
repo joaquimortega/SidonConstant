@@ -10,3 +10,11 @@ If `m = 0`: the form is the constant `P`, `|||T(B)|||₁ = |c_0| ≤ ‖P‖_∞
 5. Harris, `norm_polarForm_update_le` for `T(P)`: `≤ (1 + 1/(m-1))^{m-1} ‖T(P)‖_∞ ≤ e ‖T(P)‖_∞` (`Real.one_add_inv_pow_le_exp`; for `m = 1` the factor is `1`).
 6. Lemma 1. Total: `e^k · e · κ^m = (eκ)^m`.
 The bound that the proof gives is `e^{m-1}(m/(m-1))^{m-1} κ^m binom(n-1, m-1)^{1/2}`; the stated one is enough for all later uses.
+
+## Implementation notes
+* `y_i(s)` is `groupedCoeff`, the sum of `b_{(i, γ)}` over the injective `γ` with image `s` (the
+  "convenient" form of step 1); neither `k!` nor the condition that `(i, γ)` is injective appears,
+  since `T(B)` vanishes elsewhere.
+* Step 4: no maximum over `ε` is taken; the bound holds for every `ε` and is averaged.
+  `λ_i = conj(X_i)/‖X_i‖`, with `0 / 0 = 0`, gives the value `0` when `X_i = 0`.
+* Only `m = 0` is a separate case (`formCoeffSum_tetrahedral_zero_le`); `n = 0` needs none.
